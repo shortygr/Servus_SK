@@ -14,6 +14,12 @@
 # EXTERNAL cache entries
 ########################
 
+//No help, variable specified on the command line.
+CCACHE_ENABLE:UNINITIALIZED=True
+
+//Path to a program.
+CCACHE_FOUND:FILEPATH=C:/Espressif/tools/ccache/4.12.1/ccache-4.12.1-windows-x86_64/ccache.exe
+
 //Path to a program.
 CMAKE_ADDR2LINE:FILEPATH=C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/bin/xtensa-esp32s3-elf-addr2line.exe
 
@@ -460,6 +466,9 @@ PNG_PNG_INCLUDE_DIR:PATH=C:/wa/Servus_SK/managed_components/espressif__libpng/li
 PNG_PREFIX:STRING=
 
 //No help, variable specified on the command line.
+PYTHON:UNINITIALIZED=C:\Espressif\tools\python\v6.1.1\venv\Scripts\python.exe
+
+//No help, variable specified on the command line.
 PYTHON_DEPS_CHECKED:UNINITIALIZED=1
 
 //Value Computed by CMake
@@ -769,7 +778,7 @@ CMAKE_MODULE_LINKER_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_NM
 CMAKE_NM-ADVANCED:INTERNAL=1
 //number of local generators
-CMAKE_NUMBER_OF_MAKEFILES:INTERNAL=200
+CMAKE_NUMBER_OF_MAKEFILES:INTERNAL=201
 //ADVANCED property for variable: CMAKE_OBJCOPY
 CMAKE_OBJCOPY-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_OBJDUMP

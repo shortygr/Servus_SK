@@ -1782,6 +1782,15 @@ C:/wa/Servus_SK/build/esp-idf/rgb_lcd_port/CMakeFiles/list_install_components.di
 C:/wa/Servus_SK/build/esp-idf/rgb_lcd_port/CMakeFiles/install.dir
 C:/wa/Servus_SK/build/esp-idf/rgb_lcd_port/CMakeFiles/install/local.dir
 C:/wa/Servus_SK/build/esp-idf/rgb_lcd_port/CMakeFiles/install/strip.dir
+C:/wa/Servus_SK/build/esp-idf/espressif__cjson/CMakeFiles/__idf_espressif__cjson.dir
+C:/wa/Servus_SK/build/esp-idf/espressif__cjson/CMakeFiles/package.dir
+C:/wa/Servus_SK/build/esp-idf/espressif__cjson/CMakeFiles/package_source.dir
+C:/wa/Servus_SK/build/esp-idf/espressif__cjson/CMakeFiles/edit_cache.dir
+C:/wa/Servus_SK/build/esp-idf/espressif__cjson/CMakeFiles/rebuild_cache.dir
+C:/wa/Servus_SK/build/esp-idf/espressif__cjson/CMakeFiles/list_install_components.dir
+C:/wa/Servus_SK/build/esp-idf/espressif__cjson/CMakeFiles/install.dir
+C:/wa/Servus_SK/build/esp-idf/espressif__cjson/CMakeFiles/install/local.dir
+C:/wa/Servus_SK/build/esp-idf/espressif__cjson/CMakeFiles/install/strip.dir
 C:/wa/Servus_SK/build/esp-idf/main/CMakeFiles/__idf_main.dir
 C:/wa/Servus_SK/build/esp-idf/main/CMakeFiles/package.dir
 C:/wa/Servus_SK/build/esp-idf/main/CMakeFiles/package_source.dir

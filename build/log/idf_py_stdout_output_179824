@@ -1,0 +1,11 @@
+Command: ninja storage-flash
+[1/2] C:\WINDOWS\system32\cmd.exe /C "cd /D C:\wa\Servus_SK\build\esp-idf\main && C:\Espressif\tools\python\v6.1.1\venv\Scripts\python.exe C:/esp/v6.1.1/esp-idf/components/spiffs/spiffsgen.py 0x80000 C:/wa/Servus_SK/data C:/wa/Servus_SK/build/storage.bin --page-size=256 --obj-name-len=32 --meta-len=4 --use-magic --use-magic-len"
+[1/2] Running utility command for storage-flash
+esptool --chip esp32s3 --before=default-reset --after=hard-reset write-flash --flash-mode dout --flash-freq 80m --flash-size 2MB 0x110000 storage.bin --skip-flashed
+esptool v5.6.0
+Found 1 serial ports...
+Serial port COM3:
+
+FAILED: esp-idf/main/CMakeFiles/storage-flash.util 
+C:\WINDOWS\system32\cmd.exe /C "cd /D C:\wa\Servus_SK\main && C:\Espressif\tools\cmake\4.0.3\bin\cmake.exe -D IDF_PATH=C:/esp/v6.1.1/esp-idf -D SERIAL_TOOL=C:/Espressif/tools/python/v6.1.1/venv/Scripts/python.exe;-m;esptool;--chip;esp32s3 -D SERIAL_TOOL_ARGS=--before=default-reset;--after=hard-reset;write-flash;@storage-flash_args -D SERIAL_TOOL_IS_WRITE_FLASH=1 -D SERIAL_TOOL_FLASH_ARGS_FILE=storage-flash_args -D WORKING_DIRECTORY=C:/wa/Servus_SK/build -P C:/esp/v6.1.1/esp-idf/components/esptool_py/run_serial_tool.cmake"
+ninja: build stopped: subcommand failed.

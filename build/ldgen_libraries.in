@@ -247,9 +247,11 @@ $<TARGET_FILE:idf::espressif__esp_lcd_touch_gt911>
 $<TARGET_FILE:idf::rgb_lcd_port>
 $<TARGET_FILE:__idf_espressif__esp_lvgl_adapter>
 $<TARGET_FILE:__idf_espressif__esp_lcd_touch_gt911>
+$<TARGET_FILE:idf::espressif__cjson>
 $<TARGET_FILE:idf::main>
 $<TARGET_FILE:__idf_gui_paint>
 $<TARGET_FILE:__idf_image>
 $<TARGET_FILE:__idf_sd>
 $<TARGET_FILE:__idf_usart>
 $<TARGET_FILE:__idf_rgb_lcd_port>
+$<TARGET_FILE:__idf_espressif__cjson>

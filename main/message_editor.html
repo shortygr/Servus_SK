@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f5f0">
+  <title>Servus · Messages</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #202a32;
+      background: #f6f5f0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 280px; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .48; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid #718c78;
+      outline-offset: 3px;
+    }
+    .app { max-width: 680px; margin: auto; padding: 0 20px 130px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: max(24px, env(safe-area-inset-top)) 0 26px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; letter-spacing: -.03em; }
+    .brand-mark {
+      display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px;
+      background: #243d35; color: #fff; font-size: 19px; font-weight: 700;
+    }
+    .brand small { display: block; color: #6b7771; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .icon-button {
+      display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+      border: 1px solid #dedfd8; border-radius: 15px; background: #fff; color: #30453c;
+    }
+    svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .hero { padding: 8px 0 24px; }
+    .eyebrow { color: #61796a; font-size: 11px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    h1 { margin: 8px 0 8px; font-size: clamp(36px, 10vw, 52px); line-height: 1.04; letter-spacing: -.055em; }
+    .intro { max-width: 420px; margin: 0; color: #69756e; line-height: 1.5; font-size: 15px; }
+    .status {
+      display: flex; gap: 8px; align-items: flex-start; margin: 18px 0 0;
+      color: #52695a; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere;
+    }
+    .status::before { content: ""; flex: 0 0 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: #71a078; }
+    .status.error { color: #a63e36; }
+    .status.error::before { background: #c65a4e; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 14px; }
+    .toolbar h2 { margin: 0; font-size: 15px; letter-spacing: -.02em; }
+    .count { margin-left: 5px; color: #7a867d; font-size: 13px; font-weight: 600; }
+    .search {
+      display: flex; align-items: center; gap: 8px; width: min(52%, 250px);
+      padding: 0 12px; border: 1px solid #e3e5de; border-radius: 13px; background: #fff;
+      color: #829087;
+    }
+    .search svg { flex: 0 0 17px; width: 17px; height: 17px; }
+    .search input { width: 100%; min-width: 0; height: 42px; border: 0; background: transparent; color: #202a32; outline: 0; font-size: 16px; }
+    .search:focus-within { outline: 3px solid #a6bbaa; outline-offset: 2px; }
+    .search input:focus-visible { outline: 0; }
+    .list { display: grid; gap: 12px; }
+    .card {
+      min-width: 0; padding: 18px; border: 1px solid #e6e8df; border-radius: 20px;
+      background: #fff; box-shadow: 0 5px 18px #283e2d09;
+    }
+    .card-head { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .avatar {
+      display: grid; flex: 0 0 42px; place-items: center; height: 42px; border-radius: 15px;
+      background: #e6eee6; color: #3b6652; font-weight: 800; font-size: 16px;
+    }
+    .person { flex: 1; min-width: 0; }
+    .name { display: block; overflow: hidden; color: #27382f; font-size: 15px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+    .role { display: block; overflow: hidden; margin-top: 3px; color: #88948b; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .time { align-self: flex-start; max-width: 36%; padding-top: 2px; color: #89948c; font-size: 12px; text-align: right; overflow-wrap: anywhere; }
+    .body { margin: 17px 0; color: #4a5850; font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .card-actions { display: flex; gap: 8px; padding-top: 14px; border-top: 1px solid #f0f1ec; }
+    .card-actions button {
+      display: flex; align-items: center; justify-content: center; gap: 7px; flex: 1; min-height: 44px;
+      border: 0; border-radius: 12px; background: #f3f6f1; color: #3d5e4d; font-size: 13px; font-weight: 700;
+    }
+    .card-actions .delete { background: #fcf3f0; color: #a45147; }
+    .card-actions svg { width: 16px; height: 16px; }
+    .empty {
+      padding: 34px 22px; border: 1px dashed #d9e0d6; border-radius: 20px;
+      background: #fbfcf8; text-align: center;
+    }
+    .empty-icon { display: grid; place-items: center; width: 50px; height: 50px; margin: 0 auto 13px; border-radius: 17px; background: #eaf0e8; color: #65816c; }
+    .empty strong { display: block; font-size: 15px; }
+    .empty p { margin: 7px auto 0; color: #7a887d; font-size: 13px; line-height: 1.5; }
+    .dock {
+      position: fixed; z-index: 2; right: 0; bottom: 0; left: 0;
+      padding: 24px 20px max(16px, env(safe-area-inset-bottom));
+      background: linear-gradient(transparent, #f6f5f0 36%);
+    }
+    .dock-inner { max-width: 640px; margin: auto; }
+    .primary {
+      display: flex; align-items: center; justify-content: center; gap: 9px;
+      width: 100%; min-height: 54px; padding: 12px 18px; border: 0; border-radius: 16px;
+      background: #294d3d; color: #fff; font-weight: 750; box-shadow: 0 8px 20px #294d3d26;
+    }
+    .primary:not(:disabled):active { transform: scale(.99); }
+    dialog {
+      width: min(100% - 32px, 520px); max-height: min(90dvh, 760px); padding: 0;
+      border: 0; border-radius: 24px; background: #fff; color: #202a32;
+      box-shadow: 0 24px 80px #10271d38;
+    }
+    dialog::backdrop { background: #16271db3; }
+    .sheet { padding: 24px; }
+    .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .sheet-head h2 { margin: 4px 0 5px; font-size: 25px; letter-spacing: -.04em; }
+    .sheet-head p, .dialog-copy { margin: 0; color: #77847a; font-size: 14px; line-height: 1.5; }
+    .close-button { flex: 0 0 44px; }
+    .form-grid { display: grid; gap: 14px; }
+    .field { display: block; color: #43564a; font-size: 13px; font-weight: 700; }
+    .field span { color: #929e95; font-weight: 500; }
+    .field input, .field textarea {
+      display: block; width: 100%; margin-top: 7px; padding: 13px 14px; border: 1px solid #e0e6dd;
+      border-radius: 13px; background: #fafbf8; color: #202a32; font-size: 16px;
+    }
+    .field textarea { min-height: 112px; resize: vertical; }
+    .field input::placeholder, .field textarea::placeholder { color: #a3aea5; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-status { min-height: 0; margin: 0; color: #a63e36; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+    .form-status:not(:empty) { margin-top: 14px; }
+    .sheet-actions { display: flex; gap: 10px; margin-top: 20px; }
+    .secondary {
+      min-height: 50px; padding: 12px 18px; border: 1px solid #e1e6df; border-radius: 15px;
+      background: #fff; color: #53665a; font-weight: 700;
+    }
+    .sheet-actions .primary { min-height: 50px; }
+    .danger { background: #b65b4e; box-shadow: none; }
+    @media (max-width: 540px) {
+      dialog { width: 100%; max-height: 90dvh; margin: auto 0 0; border-radius: 24px 24px 0 0; }
+      .sheet { padding: 22px 20px max(24px, env(safe-area-inset-bottom)); }
+      .field-row { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 340px) {
+      .app { padding-right: 14px; padding-left: 14px; }
+      .field-row { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .card { animation: appear .2s ease-out both; }
+      @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark" aria-hidden="true">s</div><div>servus<small>message board</small></div></div>
+      <button id="reload" class="icon-button" type="button" aria-label="Reload messages" title="Reload messages">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 11.7-2L20 12M4 12l2.8 5a7 7 0 0 0 11.7-2"/></svg>
+      </button>
+    </header>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="eyebrow">Your message board</div>
+      <h1 id="page-title">Hello, there.</h1>
+      <p class="intro">A little space for the things worth sharing. Manage what appears on your display.</p>
+      <p id="status" class="status" role="status" aria-live="polite">Connecting to your board…</p>
+    </section>
+    <div class="toolbar">
+      <h2>Messages <span id="count" class="count"></span></h2>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input id="search" type="search" aria-label="Search messages" placeholder="Search">
+      </label>
+    </div>
+    <div id="list" class="list"></div>
+  </main>
+  <div class="dock"><div class="dock-inner">
+    <button id="new" class="primary" type="button" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New message
+    </button>
+  </div></div>
+
+  <dialog id="form-dialog" aria-labelledby="form-title">
+    <form id="form" class="sheet">
+      <div class="sheet-head">
+        <div><div class="eyebrow">Message board</div><h2 id="form-title">New message</h2><p>Share something with your display.</p></div>
+        <button id="close-form" class="icon-button close-button" type="button" aria-label="Close editor">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="form-grid">
+        <label class="field">From <input id="issuer" required autocomplete="off" placeholder="Name or team"></label>
+        <div class="field-row">
+          <label class="field">Role <span>optional</span><input id="role" autocomplete="off" placeholder="e.g. Team"></label>
+          <label class="field">Time <span>optional</span><input id="time" autocomplete="off" placeholder="e.g. Today"></label>
+        </div>
+        <label class="field">Message <textarea id="text" required placeholder="Write your message…"></textarea></label>
+      </div>
+      <p id="form-status" class="form-status" role="alert"></p>
+      <div class="sheet-actions">
+        <button id="cancel" class="secondary" type="button">Cancel</button>
+        <button id="save" class="primary" type="submit">Save message</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <div class="sheet">
+      <div class="eyebrow">Please confirm</div>
+      <h2 id="delete-title">Delete message?</h2>
+      <p class="dialog-copy">This removes the message from the SD card and the display.</p>
+      <p id="delete-status" class="form-status" role="alert"></p>
+      <div class="sheet-actions">
+        <button id="keep" class="secondary" type="button">Keep it</button>
+        <button id="delete-confirm" class="primary danger" type="button">Delete message</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    "use strict";
+    const form = document.getElementById("form");
+    const formDialog = document.getElementById("form-dialog");
+    const deleteDialog = document.getElementById("delete-dialog");
+    const list = document.getElementById("list");
+    const status = document.getElementById("status");
+    const formStatus = document.getElementById("form-status");
+    const deleteStatus = document.getElementById("delete-status");
+    const search = document.getElementById("search");
+    const fields = Object.fromEntries(["issuer", "role", "time", "text"].map(id => [id, document.getElementById(id)]));
+    let documentData = null;
+    let version = null;
+    let editing = null;
+    let deleting = null;
+    let busy = false;
+
+    function messages(data) {
+      return Array.isArray(data) ? data : data.messages;
+    }
+    function value(item, primary, fallback) {
+      return typeof item[primary] === "string" ? item[primary] :
+        typeof item[fallback] === "string" ? item[fallback] : "";
+    }
+    function setStatus(message, error = false) {
+      status.textContent = message;
+      status.classList.toggle("error", error);
+    }
+    function setBusy(state) {
+      busy = state;
+      document.getElementById("reload").disabled = state;
+      document.getElementById("new").disabled = state || !version;
+      search.disabled = state || !version;
+      form.querySelectorAll("button, input, textarea").forEach(control => { control.disabled = state; });
+      deleteDialog.querySelectorAll("button").forEach(control => { control.disabled = state; });
+      document.getElementById("save").disabled = state || !version;
+      document.getElementById("delete-confirm").disabled = state || !version;
+      list.querySelectorAll("button").forEach(control => { control.disabled = state || !version; });
+    }
+    function openForm(index) {
+      if (busy || !version) return;
+      editing = index;
+      form.reset();
+      formStatus.textContent = "";
+      document.getElementById("form-title").textContent = index === null ? "New message" : "Edit message";
+      if (index !== null) {
+        const item = messages(documentData)[index];
+        fields.issuer.value = value(item, "issuer", "sender");
+        fields.role.value = value(item, "role");
+        fields.time.value = value(item, "time");
+        fields.text.value = value(item, "text", "message");
+      }
+      formDialog.showModal();
+      fields.issuer.focus();
+    }
+    function icon(paths) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      paths.forEach(d => {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        svg.append(path);
+      });
+      return svg;
+    }
+    function render() {
+      list.replaceChildren();
+      const items = messages(documentData);
+      const query = search.value.trim().toLocaleLowerCase();
+      let shown = 0;
+      items.forEach((item, index) => {
+        const name = value(item, "issuer", "sender") || "Unknown";
+        const role = value(item, "role");
+        const time = value(item, "time");
+        const text = value(item, "text", "message");
+        if (query && ![name, role, time, text].some(part => part.toLocaleLowerCase().includes(query))) return;
+        shown++;
+        const card = document.createElement("article");
+        card.className = "card";
+        const head = document.createElement("div");
+        head.className = "card-head";
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.textContent = Array.from(name.trim())[0]?.toLocaleUpperCase() || "?";
+        const person = document.createElement("div");
+        person.className = "person";
+        const heading = document.createElement("strong");
+        heading.className = "name";
+        heading.textContent = name;
+        person.append(heading);
+        if (role) {
+          const label = document.createElement("span");
+          label.className = "role";
+          label.textContent = role;
+          person.append(label);
+        }
+        head.append(avatar, person);
+        if (time) {
+          const stamp = document.createElement("span");
+          stamp.className = "time";
+          stamp.textContent = time;
+          head.append(stamp);
+        }
+        const body = document.createElement("p");
+        body.className = "body";
+        body.textContent = text;
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.setAttribute("aria-label", "Edit message from " + name);
+        edit.append(icon(["M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z"]), "Edit");
+        edit.onclick = () => openForm(index);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "delete";
+        remove.setAttribute("aria-label", "Delete message from " + name);
+        remove.append(icon(["M4 7h16", "M10 11v6M14 11v6", "M6 7l1 13h10l1-13M9 7V4h6v3"]), "Delete");
+        remove.onclick = () => {
+          if (busy || !version) return;
+          deleting = index;
+          deleteStatus.textContent = "";
+          deleteDialog.showModal();
+        };
+        actions.append(edit, remove);
+        card.append(head, body, actions);
+        list.append(card);
+      });
+      document.getElementById("count").textContent = query ? shown + " / " + items.length : items.length;
+      if (!shown) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        const badge = document.createElement("div");
+        badge.className = "empty-icon";
+        badge.append(icon(["M4 5h16v11H8l-4 3V5Z", "M8 9h8M8 12h5"]));
+        const title = document.createElement("strong");
+        title.textContent = query ? "No matches found" : "A fresh start";
+        const description = document.createElement("p");
+        description.textContent = query ? "Try a different search." : "Your board is empty. Add a message to get started.";
+        empty.append(badge, title, description);
+        list.append(empty);
+      }
+      setBusy(busy);
+    }
+    async function load() {
+      const response = await fetch("/api/messages", { cache: "no-store" });
+      if (!response.ok) throw new Error(await response.text());
+      const data = await response.json();
+      const tag = response.headers.get("ETag");
+      if (!tag || !data || !Array.isArray(messages(data))) throw new Error("Invalid message file or missing version.");
+      documentData = data;
+      version = tag;
+      render();
+    }
+    async function save(updated, dialogStatus, dialog) {
+      if (busy || !version) return;
+      setBusy(true);
+      dialogStatus.textContent = "";
+      setStatus("Saving your changes…");
+      let saved = false;
+      try {
+        const response = await fetch("/api/messages", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", "If-Match": version },
+          body: JSON.stringify(updated)
+        });
+        if (!response.ok) throw new Error(await response.text());
+        saved = true;
+        version = null;
+        await load();
+        dialog.close();
+        setStatus("Saved to your board.");
+      } catch (error) {
+        const message = (saved ? "Saved, but reload failed. Close this window and reload: " : "Save failed: ") + error.message;
+        dialogStatus.textContent = message;
+        setStatus(message, true);
+      } finally {
+        setBusy(false);
+      }
+    }
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      if (busy || !documentData || !version) return;
+      const updated = JSON.parse(JSON.stringify(documentData));
+      const items = messages(updated);
+      const item = editing === null ? {} : items[editing];
+      if ("sender" in item) item.sender = fields.issuer.value;
+      if ("issuer" in item || !("sender" in item)) item.issuer = fields.issuer.value;
+      if ("message" in item) item.message = fields.text.value;
+      if ("text" in item || !("message" in item)) item.text = fields.text.value;
+      item.role = fields.role.value;
+      item.time = fields.time.value;
+      if (editing === null) items.push(item);
+      save(updated, formStatus, formDialog);
+    });
+    document.getElementById("new").onclick = () => openForm(null);
+    document.getElementById("close-form").onclick = () => formDialog.close();
+    document.getElementById("cancel").onclick = () => formDialog.close();
+    document.getElementById("keep").onclick = () => deleteDialog.close();
+    document.getElementById("delete-confirm").onclick = () => {
+      if (busy || !version || deleting === null) return;
+      const updated = JSON.parse(JSON.stringify(documentData));
+      messages(updated).splice(deleting, 1);
+      save(updated, deleteStatus, deleteDialog);
+    };
+    [formDialog, deleteDialog].forEach(dialog => dialog.addEventListener("cancel", event => {
+      if (busy) event.preventDefault();
+    }));
+    search.addEventListener("input", () => { if (documentData) render(); });
+    document.getElementById("reload").onclick = async () => {
+      if (busy) return;
+      setBusy(true);
+      setStatus("Loading messages…");
+      try {
+        await load();
+        setStatus("Messages are up to date.");
+      } catch (error) {
+        setStatus("Load failed: " + error.message, true);
+      } finally {
+        setBusy(false);
+      }
+    };
+    document.getElementById("reload").click();
+  </script>
+</body>
+</html>

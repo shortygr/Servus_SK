@@ -2,11 +2,14 @@
 
 #include "esp_log.h"
 #include "esp_lv_adapter.h"
-#include "lv_demos.h"
 
+#include "message_server.h"
 #include "rgb_lcd_port.h"
+#include "sd.h"
 
 static const char *TAG = "lvgl9_demo";
+
+void ui_show_messages_from_json(const char *json_path);
 
 void app_main(void)
 {
@@ -21,6 +24,8 @@ void app_main(void)
         rotation,
         &panel_handle,
         &tp_handle));
+
+    ESP_ERROR_CHECK(sd_mmc_init());
 
     wavesahre_rgb_lcd_bl_on();
 
@@ -48,10 +53,18 @@ void app_main(void)
 
     ESP_ERROR_CHECK(esp_lv_adapter_start());
 
-    ESP_LOGI(TAG, "Display LVGL demos");
+    ESP_ERROR_CHECK(message_server_recover());
+    ESP_LOGI(TAG, "Display messages from %s", MESSAGE_FILE);
     if (esp_lv_adapter_lock(-1) == ESP_OK) {
-        lv_demo_widgets();
+        ui_show_messages_from_json(MESSAGE_FILE);
         esp_lv_adapter_unlock();
+    } else {
+        ESP_LOGE(TAG, "Could not lock LVGL to display messages");
+    }
+
+    esp_err_t err = message_server_start();
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Message server failed to start: %s", esp_err_to_name(err));
     }
 }
 
