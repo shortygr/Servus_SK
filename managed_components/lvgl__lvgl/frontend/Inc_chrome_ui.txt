@@ -1,0 +1,15 @@
+#include "ui_chrome.h"
+
+static ui_chrome_t g_other_chrome;
+
+void create_other_screen(void)
+{
+    lv_obj_t *scr = lv_obj_create(NULL);
+
+    lv_obj_t *content = lv_label_create(scr);
+    lv_label_set_text(content, "Other Screen Content");
+    lv_obj_set_flex_grow(content, 1);
+
+    ui_chrome_attach(scr, &g_other_chrome);
+    ui_chrome_set_speed(125); /* Updates all screens sharing ui_chrome */
+}
