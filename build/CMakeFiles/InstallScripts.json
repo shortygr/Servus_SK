@@ -200,6 +200,7 @@
 		"C:/wa/Servus_SK/build/esp-idf/espressif__esp_lvgl_adapter/cmake_install.cmake",
 		"C:/wa/Servus_SK/build/esp-idf/espressif__esp_lcd_touch_gt911/cmake_install.cmake",
 		"C:/wa/Servus_SK/build/esp-idf/rgb_lcd_port/cmake_install.cmake",
+		"C:/wa/Servus_SK/build/esp-idf/espressif__cjson/cmake_install.cmake",
 		"C:/wa/Servus_SK/build/esp-idf/main/cmake_install.cmake"
 	],
 	"Parallel" : false

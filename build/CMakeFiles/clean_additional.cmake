@@ -18,6 +18,7 @@ if("${CONFIG}" STREQUAL "" OR "${CONFIG}" STREQUAL "")
   "ldgen_libraries.in"
   "lvgl_v9_5_0_porting.bin"
   "lvgl_v9_5_0_porting.map"
+  "message_editor.html.S"
   "project_elf_src_esp32s3.c"
   "x509_crt_bundle.S"
   )

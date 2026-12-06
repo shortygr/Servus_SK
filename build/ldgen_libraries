@@ -247,9 +247,11 @@ C:/wa/Servus_SK/build/esp-idf/espressif__esp_lcd_touch_gt911/libespressif__esp_l
 C:/wa/Servus_SK/build/esp-idf/rgb_lcd_port/librgb_lcd_port.a
 C:/wa/Servus_SK/build/esp-idf/espressif__esp_lvgl_adapter/libespressif__esp_lvgl_adapter.a
 C:/wa/Servus_SK/build/esp-idf/espressif__esp_lcd_touch_gt911/libespressif__esp_lcd_touch_gt911.a
+C:/wa/Servus_SK/build/esp-idf/espressif__cjson/libespressif__cjson.a
 C:/wa/Servus_SK/build/esp-idf/main/libmain.a
 C:/wa/Servus_SK/build/esp-idf/gui_paint/libgui_paint.a
 C:/wa/Servus_SK/build/esp-idf/image/libimage.a
 C:/wa/Servus_SK/build/esp-idf/sd/libsd.a
 C:/wa/Servus_SK/build/esp-idf/usart/libusart.a
 C:/wa/Servus_SK/build/esp-idf/rgb_lcd_port/librgb_lcd_port.a
+C:/wa/Servus_SK/build/esp-idf/espressif__cjson/libespressif__cjson.a
