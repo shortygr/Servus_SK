@@ -340,7 +340,11 @@ void ui_show_messages_from_json(const char *json_path)
 
     cJSON_Delete(root);
 
+    lv_obj_t *old_list = g_ui.scr_list;
+    lv_obj_t *old_detail = g_ui.scr_detail;
     create_detail_screen();
     create_list_screen();
     lv_screen_load(g_ui.scr_list);
+    if (old_list) lv_obj_delete(old_list);
+    if (old_detail) lv_obj_delete(old_detail);
 }

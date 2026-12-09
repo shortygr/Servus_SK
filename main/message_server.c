@@ -30,6 +30,14 @@ extern const uint8_t editor_start[] asm("_binary_message_editor_html_start");
 extern const uint8_t editor_end[] asm("_binary_message_editor_html_end");
 void ui_show_messages_from_json(const char *json_path);
 
+static void log_network_heap(const char *stage)
+{
+    const uint32_t caps = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
+    ESP_LOGI(TAG, "%s: internal heap free=%zu, largest=%zu, minimum=%zu; PSRAM free=%zu",
+             stage, heap_caps_get_free_size(caps), heap_caps_get_largest_free_block(caps),
+             heap_caps_get_minimum_free_size(caps), heap_caps_get_free_size(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+}
+
 static esp_err_t file_exists(const char *path, bool *exists)
 {
     struct stat st;
@@ -259,13 +267,23 @@ static esp_err_t messages_put(httpd_req_t *req)
     if (result != ESP_OK) {
         return send_error(req, "500 Internal Server Error", "Could not save messages to SD card.");
     }
+    ESP_LOGI(TAG, "Messages saved; waiting for display lock");
     if (esp_lv_adapter_lock(-1) != ESP_OK) {
         ESP_LOGE(TAG, "Messages saved but LVGL could not be locked");
         return send_error(req, "500 Internal Server Error", "Messages saved, but display refresh failed.");
     }
+    ESP_LOGI(TAG, "Display lock acquired; refreshing messages");
     ui_show_messages_from_json(MESSAGE_FILE);
     esp_lv_adapter_unlock();
-    return httpd_resp_sendstr(req, "Saved.");
+    ESP_LOGI(TAG, "Display refresh complete; sending save response");
+    result = httpd_resp_sendstr(req, "Saved.");
+    if (result != ESP_OK) {
+        ESP_LOGE(TAG, "Could not send save response: %s", esp_err_to_name(result));
+    } else {
+        ESP_LOGI(TAG, "Save response sent");
+    }
+    log_network_heap("After save response");
+    return result;
 }
 
 static esp_err_t read_password(char *password, size_t capacity)
@@ -363,5 +381,6 @@ esp_err_t message_server_start(void)
         return err;
     }
     ESP_LOGI(TAG, "Connect to SERVUS_SK and open " EDITOR_ORIGIN);
+    log_network_heap("Server started");
     return ESP_OK;
 }

@@ -229,6 +229,7 @@
     let editing = null;
     let deleting = null;
     let busy = false;
+    const requestTimeoutMs = 15000;
 
     function messages(data) {
       return Array.isArray(data) ? data : data.messages;
@@ -246,8 +247,9 @@
       document.getElementById("reload").disabled = state;
       document.getElementById("new").disabled = state || !version;
       search.disabled = state || !version;
-      form.querySelectorAll("button, input, textarea").forEach(control => { control.disabled = state; });
-      deleteDialog.querySelectorAll("button").forEach(control => { control.disabled = state; });
+      form.querySelectorAll("input, textarea").forEach(control => { control.disabled = state; });
+      document.getElementById("cancel").textContent = state ? "Close" : "Cancel";
+      document.getElementById("keep").textContent = state ? "Close" : "Keep it";
       document.getElementById("save").disabled = state || !version;
       document.getElementById("delete-confirm").disabled = state || !version;
       list.querySelectorAll("button").forEach(control => { control.disabled = state || !version; });
@@ -359,10 +361,24 @@
       }
       setBusy(busy);
     }
+    async function requestMessages(options) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), requestTimeoutMs);
+      try {
+        const response = await fetch("/api/messages", { ...options, signal: controller.signal });
+        const body = await response.text();
+        if (!response.ok) throw new Error(body);
+        return { response, body };
+      } catch (error) {
+        if (controller.signal.aborted) throw new Error("Request timed out.");
+        throw error;
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
     async function load() {
-      const response = await fetch("/api/messages", { cache: "no-store" });
-      if (!response.ok) throw new Error(await response.text());
-      const data = await response.json();
+      const { response, body } = await requestMessages({ cache: "no-store" });
+      const data = JSON.parse(body);
       const tag = response.headers.get("ETag");
       if (!tag || !data || !Array.isArray(messages(data))) throw new Error("Invalid message file or missing version.");
       documentData = data;
@@ -371,24 +387,26 @@
     }
     async function save(updated, dialogStatus, dialog) {
       if (busy || !version) return;
+      const expectedVersion = version;
+      version = null;
       setBusy(true);
       dialogStatus.textContent = "";
       setStatus("Saving your changes…");
       let saved = false;
       try {
-        const response = await fetch("/api/messages", {
+        await requestMessages({
           method: "PUT",
-          headers: { "Content-Type": "application/json", "If-Match": version },
+          headers: { "Content-Type": "application/json", "If-Match": expectedVersion },
           body: JSON.stringify(updated)
         });
-        if (!response.ok) throw new Error(await response.text());
         saved = true;
-        version = null;
         await load();
-        dialog.close();
+        if (dialog.open) dialog.close();
         setStatus("Saved to your board.");
       } catch (error) {
-        const message = (saved ? "Saved, but reload failed. Close this window and reload: " : "Save failed: ") + error.message;
+        version = null;
+        const message = (saved ? "Saved, but reload failed. " : "Save may not have completed. ") +
+          "Reload messages before editing: " + error.message;
         dialogStatus.textContent = message;
         setStatus(message, true);
       } finally {
@@ -420,9 +438,6 @@
       messages(updated).splice(deleting, 1);
       save(updated, deleteStatus, deleteDialog);
     };
-    [formDialog, deleteDialog].forEach(dialog => dialog.addEventListener("cancel", event => {
-      if (busy) event.preventDefault();
-    }));
     search.addEventListener("input", () => { if (documentData) render(); });
     document.getElementById("reload").onclick = async () => {
       if (busy) return;
