@@ -32,5 +32,8 @@ detected: reload the page before trying again. The editor supports up to 64 KiB
 of JSON and accepts a top-level array or an object containing a `messages` array.
 Keep the SD card inserted while the device is running.
 
+If a save times out, it may still have reached the SD card. Reload messages
+before editing again to check the result.
+
 Anyone connected to this access point can edit messages. The password file is
 stored unencrypted on the SD card. The server uses HTTP, not HTTPS.

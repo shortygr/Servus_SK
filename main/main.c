@@ -98,5 +98,10 @@ void app_main(void)
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Message server failed to start: %s", esp_err_to_name(err));
     }
+
+    while (1) 
+    {
+        vTaskDelay(pdMS_TO_TICKS(10000));
+    }
 }
 
