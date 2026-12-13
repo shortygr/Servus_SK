@@ -1,15 +1,15 @@
 {
     "version":            "1.3",
-    "project_name":       "lvgl_v9_5_0_porting",
-    "project_version":    "1be5419-dirty",
+    "project_name":       "Servus_SK",
+    "project_version":    "c55136f-dirty",
     "project_path":       "C:/wa/Servus_SK",
     "idf_path":           "C:/esp/v6.1.1/esp-idf",
     "build_dir":          "C:/wa/Servus_SK/build",
     "config_file":        "C:/wa/Servus_SK/sdkconfig",
     "config_defaults":    "C:/wa/Servus_SK/sdkconfig.defaults",
     "bootloader_elf":     "C:/wa/Servus_SK/build/bootloader/bootloader.elf",
-    "app_elf":            "lvgl_v9_5_0_porting.elf",
-    "app_bin":            "lvgl_v9_5_0_porting.bin",
+    "app_elf":            "Servus_SK.elf",
+    "app_bin":            "Servus_SK.bin",
     "build_type":         "flash_app",
     "git_revision":       "v6.1.1",
     "target":             "esp32s3",
@@ -2170,7 +2170,7 @@
             "managed_reqs": [ "lvgl__lvgl" ],
             "managed_priv_reqs": [ "espressif__cjson", "espressif__esp_lcd_touch_gt911", "espressif__esp_lvgl_adapter" ],
             "file": "C:/wa/Servus_SK/build/esp-idf/main/libmain.a",
-            "sources": [ "C:/wa/Servus_SK/main/main.c", "C:/wa/Servus_SK/main/message_server.c", "C:/wa/Servus_SK/managed_components/lvgl__lvgl/frontend/message.c", "C:/wa/Servus_SK/managed_components/lvgl__lvgl/frontend/ui_chrome.c", "C:/wa/Servus_SK/managed_components/lvgl__lvgl/frontend/ui_icons.c", "C:/wa/Servus_SK/managed_components/lvgl__lvgl/frontend/ui_splash.c", "C:/wa/Servus_SK/build/message_editor.html.S" ],
+            "sources": [ "C:/wa/Servus_SK/main/main.c", "C:/wa/Servus_SK/main/message_server.c", "C:/wa/Servus_SK/main/engine_sim.c", "C:/wa/Servus_SK/managed_components/lvgl__lvgl/frontend/message.c", "C:/wa/Servus_SK/managed_components/lvgl__lvgl/frontend/ui_chrome.c", "C:/wa/Servus_SK/managed_components/lvgl__lvgl/frontend/ui_icons.c", "C:/wa/Servus_SK/managed_components/lvgl__lvgl/frontend/ui_splash.c", "C:/wa/Servus_SK/managed_components/lvgl__lvgl/frontend/ui_rev.c", "C:/wa/Servus_SK/build/message_editor.html.S" ],
             "include_dirs": [ ".", "../managed_components/lvgl__lvgl/frontend/header/." ]
         },
         "mbedtls": {

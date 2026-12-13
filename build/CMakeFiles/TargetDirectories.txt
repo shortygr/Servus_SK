@@ -6,7 +6,7 @@ C:/wa/Servus_SK/build/CMakeFiles/refresh-config.dir
 C:/wa/Servus_SK/build/CMakeFiles/flash.dir
 C:/wa/Servus_SK/build/CMakeFiles/bootloader.dir
 C:/wa/Servus_SK/build/CMakeFiles/_project_elf_src.dir
-C:/wa/Servus_SK/build/CMakeFiles/lvgl_v9_5_0_porting.elf.dir
+C:/wa/Servus_SK/build/CMakeFiles/Servus_SK.elf.dir
 C:/wa/Servus_SK/build/CMakeFiles/size.dir
 C:/wa/Servus_SK/build/CMakeFiles/size-files.dir
 C:/wa/Servus_SK/build/CMakeFiles/size-components.dir
@@ -16,7 +16,7 @@ C:/wa/Servus_SK/build/CMakeFiles/dfu-flash.dir
 C:/wa/Servus_SK/build/CMakeFiles/uf2.dir
 C:/wa/Servus_SK/build/CMakeFiles/uf2-app.dir
 C:/wa/Servus_SK/build/CMakeFiles/__ldgen_output_sections.ld.dir
-C:/wa/Servus_SK/build/CMakeFiles/gen_lvgl_v9_5_0_porting_binary.dir
+C:/wa/Servus_SK/build/CMakeFiles/gen_Servus_SK_binary.dir
 C:/wa/Servus_SK/build/CMakeFiles/gen_project_binary.dir
 C:/wa/Servus_SK/build/CMakeFiles/app.dir
 C:/wa/Servus_SK/build/CMakeFiles/app-flash.dir

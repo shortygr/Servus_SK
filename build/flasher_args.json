@@ -10,11 +10,11 @@
     "flash_files" : {
         "0x0" : "bootloader/bootloader.bin",
         "0x8000" : "partition_table/partition-table.bin",
-        "0x10000" : "lvgl_v9_5_0_porting.bin"
+        "0x10000" : "Servus_SK.bin"
     },
     "bootloader" : { "offset" : "0x0", "file" : "bootloader/bootloader.bin", "encrypted" : "false" },
     "partition-table" : { "offset" : "0x8000", "file" : "partition_table/partition-table.bin", "encrypted" : "false" },
-    "app" : { "offset" : "0x10000", "file" : "lvgl_v9_5_0_porting.bin", "encrypted" : "false" },
+    "app" : { "offset" : "0x10000", "file" : "Servus_SK.bin", "encrypted" : "false" },
     "extra_esptool_args" : {
         "after"  : "hard-reset",
         "before" : "default-reset",

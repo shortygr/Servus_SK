@@ -17,4 +17,4 @@ set confirm off
 set confirm on
 
 # Load application symbols
-file C:/wa/Servus_SK/build/lvgl_v9_5_0_porting.elf
+file C:/wa/Servus_SK/build/Servus_SK.elf

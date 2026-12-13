@@ -3,10 +3,12 @@
 #include "esp_log.h"
 #include "esp_lv_adapter.h"
 
+#include "engine_sim.h"
 #include "message_server.h"
 #include "rgb_lcd_port.h"
 #include "sd.h"
 #include "ui_splash.h"
+#include "ui_rev.h"
 
 
 static const char *TAG = "Servus_SK";
@@ -83,7 +85,15 @@ void app_main(void)
 
     ESP_ERROR_CHECK(esp_lv_adapter_start());
 
-    app_start_ui();
+ //   app_start_ui();
+
+    if (esp_lv_adapter_lock(-1) == ESP_OK) {
+        ui_rev_screen_create();
+        ui_rev_screen_show();
+        esp_lv_adapter_unlock();
+    }
+
+    ESP_ERROR_CHECK(engine_sim_start());
 
     // ESP_ERROR_CHECK(message_server_recover());
     // ESP_LOGI(TAG, "Display messages from %s", MESSAGE_FILE);

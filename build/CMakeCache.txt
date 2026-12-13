@@ -14,12 +14,6 @@
 # EXTERNAL cache entries
 ########################
 
-//No help, variable specified on the command line.
-CCACHE_ENABLE:UNINITIALIZED=True
-
-//Path to a program.
-CCACHE_FOUND:FILEPATH=C:/Espressif/tools/ccache/4.12.1/ccache-4.12.1-windows-x86_64/ccache.exe
-
 //Path to a program.
 CMAKE_ADDR2LINE:FILEPATH=C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/bin/xtensa-esp32s3-elf-addr2line.exe
 
@@ -219,7 +213,7 @@ CMAKE_PROJECT_DESCRIPTION:STATIC=
 CMAKE_PROJECT_HOMEPAGE_URL:STATIC=
 
 //Value Computed by CMake
-CMAKE_PROJECT_NAME:STATIC=lvgl_v9_5_0_porting
+CMAKE_PROJECT_NAME:STATIC=Servus_SK
 
 //Value Computed by CMake
 CMAKE_PROJECT_VERSION:STATIC=4.1.1
@@ -391,7 +385,7 @@ FT_REQUIRE_ZLIB:BOOL=OFF
 GEN_FILES:BOOL=OFF
 
 //Git command line client
-GIT_EXECUTABLE:FILEPATH=C:/Program Files/Git/cmd/git.exe
+GIT_EXECUTABLE:FILEPATH=C:/Program Files/Git/mingw64/bin/git.exe
 
 //IDF Build Target
 IDF_TARGET:STRING=esp32s3
@@ -466,10 +460,16 @@ PNG_PNG_INCLUDE_DIR:PATH=C:/wa/Servus_SK/managed_components/espressif__libpng/li
 PNG_PREFIX:STRING=
 
 //No help, variable specified on the command line.
-PYTHON:UNINITIALIZED=C:\Espressif\tools\python\v6.1.1\venv\Scripts\python.exe
-
-//No help, variable specified on the command line.
 PYTHON_DEPS_CHECKED:UNINITIALIZED=1
+
+//Value Computed by CMake
+Servus_SK_BINARY_DIR:STATIC=C:/wa/Servus_SK/build
+
+//Value Computed by CMake
+Servus_SK_IS_TOP_LEVEL:STATIC=ON
+
+//Value Computed by CMake
+Servus_SK_SOURCE_DIR:STATIC=C:/wa/Servus_SK
 
 //Value Computed by CMake
 TF-PSA-Crypto_BINARY_DIR:STATIC=C:/wa/Servus_SK/build/esp-idf/mbedtls/mbedtls/tf-psa-crypto
@@ -842,7 +842,7 @@ CPACK_SOURCE_ZIP-ADVANCED:INTERNAL=1
 //Test C_COMPILER_SUPPORTS_WFORMAT_SIGNEDNESS
 C_COMPILER_SUPPORTS_WFORMAT_SIGNEDNESS:INTERNAL=1
 //Details about finding Git
-FIND_PACKAGE_MESSAGE_DETAILS_Git:INTERNAL=[C:/Program Files/Git/cmd/git.exe][v2.43.0.windows.1()]
+FIND_PACKAGE_MESSAGE_DETAILS_Git:INTERNAL=[C:/Program Files/Git/mingw64/bin/git.exe][v2.43.0.windows.1()]
 //Details about finding PNG
 FIND_PACKAGE_MESSAGE_DETAILS_PNG:INTERNAL=[idf::espressif__libpng][C:/wa/Servus_SK/managed_components/espressif__libpng/libpng][v1.6.59()]
 //Details about finding Python3

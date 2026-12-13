@@ -2,10 +2,12 @@ idf_component_register(
     SRCS 
         "main.c" 
         "message_server.c" 
+        "engine_sim.c"
         "../managed_components/lvgl__lvgl/frontend/message.c" 
         "../managed_components/lvgl__lvgl/frontend/ui_chrome.c"
         "../managed_components/lvgl__lvgl/frontend/ui_icons.c"
-        "../managed_components/lvgl__lvgl/frontend/ui_splash.c"                       
+        "../managed_components/lvgl__lvgl/frontend/ui_splash.c"   
+        "../managed_components/lvgl__lvgl/frontend/ui_rev.c"                       
     INCLUDE_DIRS 
         "." 
         "../managed_components/lvgl__lvgl/frontend/header/."
