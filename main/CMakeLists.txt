@@ -7,7 +7,8 @@ idf_component_register(
         "../managed_components/lvgl__lvgl/frontend/ui_chrome.c"
         "../managed_components/lvgl__lvgl/frontend/ui_icons.c"
         "../managed_components/lvgl__lvgl/frontend/ui_splash.c"   
-        "../managed_components/lvgl__lvgl/frontend/ui_rev.c"                       
+        "../managed_components/lvgl__lvgl/frontend/ui_rev.c"
+        "../managed_components/lvgl__lvgl/frontend/ui_pictures.c"
     INCLUDE_DIRS 
         "." 
         "../managed_components/lvgl__lvgl/frontend/header/."

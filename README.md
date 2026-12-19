@@ -18,6 +18,22 @@ The app partition now uses the space previously reserved for flash storage.
 Flashing this partition layout can overwrite the old storage partition; back up
 any data there first.
 
+## Pictures on an SD card
+
+Place LVGL 9 binary images, for example `bms.bin`, in the SD card's
+`ressource` directory (`/sdcard/ressource/bms.bin`). The picture list displays
+`.bin` files in that directory. Touch a name to show the image and use Back to
+return to the list. RGB565A8 transparency is preserved; large pictures are
+scaled to fit. Images are decoded into RAM, so they must fit in available
+memory. Missing directories and unreadable images are reported on screen and
+in the log.
+
+To show the list, include `ui_pictures.h` in `main.c` and call
+`ui_pictures_show()` while holding the LVGL adapter lock, after the SD card
+and adapter are initialized. Calling it again refreshes the list. The existing
+startup screen is unchanged. Saving messages through the Wi-Fi editor switches
+the display back to the message list.
+
 ## Wi-Fi message editor
 
 Create `wifi_password.txt` at the root of the SD card containing the requested

@@ -4,6 +4,7 @@
 #include "esp_lv_adapter.h"
 
 #include "engine_sim.h"
+#include "ui_pictures.h"
 #include "message_server.h"
 #include "rgb_lcd_port.h"
 #include "sd.h"
@@ -87,13 +88,15 @@ void app_main(void)
 
  //   app_start_ui();
 
-    if (esp_lv_adapter_lock(-1) == ESP_OK) {
-        ui_rev_screen_create();
-        ui_rev_screen_show();
-        esp_lv_adapter_unlock();
-    }
+    ui_pictures_show();
 
-    ESP_ERROR_CHECK(engine_sim_start());
+//    if (esp_lv_adapter_lock(-1) == ESP_OK) {
+//        ui_rev_screen_create();
+//        ui_rev_screen_show();
+//        esp_lv_adapter_unlock();
+//    }
+
+//    ESP_ERROR_CHECK(engine_sim_start());
 
     // ESP_ERROR_CHECK(message_server_recover());
     // ESP_LOGI(TAG, "Display messages from %s", MESSAGE_FILE);
