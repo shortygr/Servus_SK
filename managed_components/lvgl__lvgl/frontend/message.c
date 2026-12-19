@@ -277,7 +277,7 @@ static void create_name_card(lv_obj_t *parent, const char *issuer, size_t index)
 #endif
 }
 
-static void create_list_screen(void)
+static void create_list_screen(const char *error)
 {
     g_ui.scr_list = lv_obj_create(NULL);
 
@@ -291,8 +291,16 @@ static void create_list_screen(void)
     lv_obj_set_style_border_width(list, 0, 0);
     lv_obj_set_scroll_dir(list, LV_DIR_VER);
 
-    for (size_t i = 0; i < g_ui.count; i++) {
-        create_name_card(list, g_ui.items[i].issuer, i);
+    if (error) {
+        lv_obj_t *label = lv_label_create(list);
+        lv_label_set_text(label, error);
+        lv_obj_set_width(label, lv_pct(100));
+        lv_label_set_long_mode(label, LV_LABEL_LONG_WRAP);
+        lv_obj_set_style_text_color(label, lv_color_hex(0xE6EDF3), 0);
+    } else {
+        for (size_t i = 0; i < g_ui.count; i++) {
+            create_name_card(list, g_ui.items[i].issuer, i);
+        }
     }
 
     ui_chrome_attach(g_ui.scr_list, &g_ui.list_chrome);
@@ -303,17 +311,15 @@ void ui_show_messages_from_json(const char *json_path)
     clear_loaded_messages();
 
     char *raw_json = read_file_alloc(json_path);
-    if (!raw_json) {
-        return;
-    }
-
-    cJSON *root = cJSON_Parse(raw_json);
+    cJSON *root = raw_json ? cJSON_Parse(raw_json) : NULL;
     free(raw_json);
-    if (!root) {
-        return;
+    const char *error = NULL;
+    cJSON *arr = root && cJSON_IsArray(root) ? root :
+                 root ? cJSON_GetObjectItemCaseSensitive(root, "messages") : NULL;
+    if (!cJSON_IsArray(arr)) {
+        LV_LOG_ERROR("Cannot load messages from %s", json_path);
+        error = "Cannot load messages from SD card.";
     }
-
-    cJSON *arr = cJSON_IsArray(root) ? root : cJSON_GetObjectItemCaseSensitive(root, "messages");
     if (cJSON_IsArray(arr)) {
         cJSON *item = NULL;
         cJSON_ArrayForEach(item, arr) {
@@ -343,7 +349,7 @@ void ui_show_messages_from_json(const char *json_path)
     lv_obj_t *old_list = g_ui.scr_list;
     lv_obj_t *old_detail = g_ui.scr_detail;
     create_detail_screen();
-    create_list_screen();
+    create_list_screen(error);
     lv_screen_load(g_ui.scr_list);
     if (old_list) lv_obj_delete(old_list);
     if (old_detail) lv_obj_delete(old_detail);

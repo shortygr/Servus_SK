@@ -2,7 +2,9 @@
 
 #include "esp_err.h"
 
-/* Starts a FreeRTOS task that simulates a sport motorcycle engine (idle up to
- * a 16000 rpm limiter, gear shifts, coasting) and feeds ui_rev_set_rpm().
- * The rev screen must already be created. */
+/* Call with the LVGL adapter lock held, after the rev screen is created.
+ * Starting again while running has no effect; restarting after stop begins at idle. */
 esp_err_t engine_sim_start(void);
+
+/* Call with the LVGL adapter lock held. */
+void engine_sim_stop(void);

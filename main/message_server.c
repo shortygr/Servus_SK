@@ -18,6 +18,7 @@
 #include "esp_netif.h"
 #include "esp_wifi.h"
 #include "nvs_flash.h"
+#include "ui_menu.h"
 
 #define PASSWORD_FILE MOUNT_POINT "/wifi_password.txt"
 #define TEMP_FILE MOUNT_POINT "/message-write.tmp"
@@ -28,7 +29,6 @@
 static const char *TAG = "message_server";
 extern const uint8_t editor_start[] asm("_binary_message_editor_html_start");
 extern const uint8_t editor_end[] asm("_binary_message_editor_html_end");
-void ui_show_messages_from_json(const char *json_path);
 
 static void log_network_heap(const char *stage)
 {
@@ -272,8 +272,8 @@ static esp_err_t messages_put(httpd_req_t *req)
         ESP_LOGE(TAG, "Messages saved but LVGL could not be locked");
         return send_error(req, "500 Internal Server Error", "Messages saved, but display refresh failed.");
     }
-    ESP_LOGI(TAG, "Display lock acquired; refreshing messages");
-    ui_show_messages_from_json(MESSAGE_FILE);
+    ESP_LOGI(TAG, "Display lock acquired; refreshing messages if active");
+    ui_menu_messages_updated();
     esp_lv_adapter_unlock();
     ESP_LOGI(TAG, "Display refresh complete; sending save response");
     result = httpd_resp_sendstr(req, "Saved.");

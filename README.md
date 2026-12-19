@@ -1,5 +1,18 @@
 # Servus_SK
 
+## Using the apps
+
+The logo appears for five seconds at startup, followed by the rev counter and
+its engine simulation. The simulation stops when another app is selected and
+restarts at idle when returning to Rev.
+Swipe upward from the white line at the bottom of any app screen to open the
+menu. Choose Rev, Pictures, or Messages, or touch outside the icons to close
+the menu without changing apps. The current screen remains visible behind the
+dimmed menu.
+
+Menu artwork is stored in `main/menu_icons` as 160 x 160 PNGs and matching
+unpremultiplied BGRA byte arrays (`.argb`) embedded in the firmware.
+
 ## Messages on an SD card
 
 Place a file named `message.json` at the root of a FAT-formatted SD card and
@@ -28,11 +41,8 @@ scaled to fit. Images are decoded into RAM, so they must fit in available
 memory. Missing directories and unreadable images are reported on screen and
 in the log.
 
-To show the list, include `ui_pictures.h` in `main.c` and call
-`ui_pictures_show()` while holding the LVGL adapter lock, after the SD card
-and adapter are initialized. Calling it again refreshes the list. The existing
-startup screen is unchanged. Saving messages through the Wi-Fi editor switches
-the display back to the message list.
+Choose Pictures from the menu to show the list. Returning to Pictures from
+another app refreshes the list.
 
 ## Wi-Fi message editor
 
@@ -43,7 +53,8 @@ or invalid, the display still works but the access point will not start.
 
 Connect to the `SERVUS_SK` Wi-Fi network and open `http://192.168.4.1/` in a
 browser. Add, edit, search, or delete messages there; each successful save updates
-`message.json` and refreshes the display. Changes from another editor are
+`message.json` and refreshes the display if Messages is open. Other apps stay
+active, and Messages loads the latest data when selected. Changes from another editor are
 detected: reload the page before trying again. The editor supports up to 64 KiB
 of JSON and accepts a top-level array or an object containing a `messages` array.
 Keep the SD card inserted while the device is running.

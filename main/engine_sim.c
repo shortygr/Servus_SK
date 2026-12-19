@@ -2,12 +2,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "esp_lv_adapter.h"
 #include "esp_log.h"
 #include "esp_random.h"
 #include "esp_heap_caps.h"
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
 #include "lvgl.h"
 
 #include "engine_sim.h"
@@ -46,6 +43,10 @@ typedef struct {
     float downshift_rpm;
     int gear;
 } sim_t;
+
+static sim_t sim;
+static lv_timer_t *sim_timer;
+static uint32_t last_heap_log;
 
 static float rand_range(float lo, float hi)
 {
@@ -161,66 +162,49 @@ static void sim_step(sim_t *s)
     }
 }
 
-static void engine_sim_task(void *arg)
+static void engine_sim_timer_cb(lv_timer_t *timer)
 {
-    sim_t sim = {
-        .rpm = RPM_IDLE,
-        .gear = 0,
-    };
-    enter_idle(&sim);
+    LV_UNUSED(timer);
+    sim_step(&sim);
+    ui_rev_set_rpm((uint32_t)sim.rpm);
 
-    TickType_t last_wake = xTaskGetTickCount();
-    TickType_t last_heap_log = last_wake;
-
-    while (1) {
-        sim_step(&sim);
-
-        float shown = sim.rpm;
-        if (shown < 0.0f) {
-            shown = 0.0f;
-        }
-        uint32_t engine_rpm = (uint32_t)shown;
-
-        if (esp_lv_adapter_lock(-1) == ESP_OK) {
-            ui_rev_set_rpm(engine_rpm);
-            esp_lv_adapter_unlock();
-        }
-
-        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(SIM_TICK_MS));
-
-        TickType_t now = xTaskGetTickCount();
-        if ((now - last_heap_log) >= pdMS_TO_TICKS(10000)) {
-            lv_mem_monitor_t lv_mem;
-            bool lv_mem_ok = false;
-            if (esp_lv_adapter_lock(-1) == ESP_OK) {
-                lv_mem_monitor(&lv_mem);
-                lv_mem_ok = true;
-                esp_lv_adapter_unlock();
-            }
-            if (lv_mem_ok) {
-                ESP_LOGI(TAG,
-                         "Heap: LVGL used=%zu/%zu frag=%d%%; ESP internal free=%zu largest=%zu",
-                         lv_mem.total_size - lv_mem.free_size,
-                         lv_mem.total_size,
-                         lv_mem.frag_pct,
-                         heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
-                         heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
-            } else {
-                ESP_LOGI(TAG,
-                         "Heap: ESP internal free=%zu largest=%zu",
-                         heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
-                         heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
-            }
-            last_heap_log = now;
-        }
+    if (lv_tick_elaps(last_heap_log) >= 10000) {
+        lv_mem_monitor_t lv_mem;
+        lv_mem_monitor(&lv_mem);
+        ESP_LOGI(TAG,
+                 "Heap: LVGL used=%zu/%zu frag=%d%%; ESP internal free=%zu largest=%zu",
+                 lv_mem.total_size - lv_mem.free_size,
+                 lv_mem.total_size,
+                 lv_mem.frag_pct,
+                 heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
+                 heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+        last_heap_log = lv_tick_get();
     }
 }
 
 esp_err_t engine_sim_start(void)
 {
-    if (xTaskCreate(engine_sim_task, "engine_sim", 4096, NULL, 3, NULL) != pdPASS) {
-        ESP_LOGE(TAG, "Could not create engine simulation task");
+    if (sim_timer != NULL) {
+        return ESP_OK;
+    }
+
+    sim_timer = lv_timer_create(engine_sim_timer_cb, SIM_TICK_MS, NULL);
+    if (sim_timer == NULL) {
+        ESP_LOGE(TAG, "Could not create engine simulation timer");
         return ESP_ERR_NO_MEM;
     }
+
+    sim = (sim_t){ .rpm = RPM_IDLE, .gear = 0 };
+    enter_idle(&sim);
+    last_heap_log = lv_tick_get();
+    ui_rev_set_rpm((uint32_t)sim.rpm);
     return ESP_OK;
+}
+
+void engine_sim_stop(void)
+{
+    if (sim_timer != NULL) {
+        lv_timer_delete(sim_timer);
+        sim_timer = NULL;
+    }
 }

@@ -3,6 +3,7 @@ idf_component_register(
         "main.c" 
         "message_server.c" 
         "engine_sim.c"
+        "ui_menu.c"
         "../managed_components/lvgl__lvgl/frontend/message.c" 
         "../managed_components/lvgl__lvgl/frontend/ui_chrome.c"
         "../managed_components/lvgl__lvgl/frontend/ui_icons.c"
@@ -18,4 +19,8 @@ idf_component_register(
     )
 
 idf_component_get_property(lvgl_lib lvgl__lvgl COMPONENT_LIB)
-target_compile_options(${lvgl_lib} PRIVATE -Wno-format) 
+target_compile_options(${lvgl_lib} PRIVATE -Wno-format)
+
+target_add_binary_data(${COMPONENT_LIB} "menu_icons/rev.argb" BINARY ALIGN 4)
+target_add_binary_data(${COMPONENT_LIB} "menu_icons/pictures.argb" BINARY ALIGN 4)
+target_add_binary_data(${COMPONENT_LIB} "menu_icons/message.argb" BINARY ALIGN 4)
