@@ -15,6 +15,7 @@ static lv_timer_t *g_blink_timer = NULL;
 static ui_chrome_t *g_instances[MAX_CHROME_INSTANCES] = {0};
 static size_t g_instance_count = 0;
 
+/* Fixed size: independent of which large Montserrat fonts are enabled */
 static const lv_font_t *pick_large_font(void)
 {
 #if LV_FONT_MONTSERRAT_48

@@ -6,27 +6,17 @@
 #include "message_server.h"
 #include "rgb_lcd_port.h"
 #include "sd.h"
+#include "ui_menu.h"
 #include "ui_splash.h"
 
 
 static const char *TAG = "Servus_SK";
 
 
-/* Forward declaration from your messages UI */
-void ui_show_messages_from_json(const char *json_path);
-
-
 static void on_splash_finished_cb(void *user_data)
 {
-    const char *json_path = (const char *)user_data;
-    ESP_LOGI(TAG, "Display messages from %s", json_path);
-
-    if (esp_lv_adapter_lock(-1) == ESP_OK) {
-        ui_show_messages_from_json(json_path);
-        esp_lv_adapter_unlock();
-    } else {
-        ESP_LOGE(TAG, "Could not lock LVGL to display messages");
-    }
+    LV_UNUSED(user_data);
+    ui_menu_start();
 }
 
 void app_start_ui(void)
@@ -34,7 +24,7 @@ void app_start_ui(void)
     ESP_ERROR_CHECK(message_server_recover());
 
     if (esp_lv_adapter_lock(-1) == ESP_OK) {
-        ui_splash_start(5000, on_splash_finished_cb, MESSAGE_FILE);
+        ui_splash_start(5000, on_splash_finished_cb, NULL);
         esp_lv_adapter_unlock();
     } else {
         ESP_LOGE(TAG, "Could not lock LVGL for splash screen");
@@ -85,18 +75,14 @@ void app_main(void)
 
     app_start_ui();
 
-    // ESP_ERROR_CHECK(message_server_recover());
-    // ESP_LOGI(TAG, "Display messages from %s", MESSAGE_FILE);
-    // if (esp_lv_adapter_lock(-1) == ESP_OK) {
-    //     ui_show_messages_from_json(MESSAGE_FILE);
-    //     esp_lv_adapter_unlock();
-    // } else {
-    //     ESP_LOGE(TAG, "Could not lock LVGL to display messages");
-    // }
-
     esp_err_t err = message_server_start();
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Message server failed to start: %s", esp_err_to_name(err));
+    }
+
+    while (1) 
+    {
+        vTaskDelay(pdMS_TO_TICKS(10000));
     }
 }
 

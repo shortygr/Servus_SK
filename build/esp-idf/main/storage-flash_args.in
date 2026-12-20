@@ -1,2 +1,0 @@
---flash-mode dout --flash-freq 80m --flash-size 2MB
-0x110000 storage.bin
