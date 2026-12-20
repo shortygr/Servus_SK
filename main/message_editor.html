@@ -64,6 +64,7 @@
     .list { display: grid; gap: 12px; }
     .card {
       min-width: 0; padding: 18px; border: 1px solid #e6e8df; border-radius: 20px;
+      border-left: 6px solid var(--message-color, #38bdf8);
       background: #fff; box-shadow: 0 5px 18px #283e2d09;
     }
     .card-head { display: flex; align-items: center; gap: 11px; min-width: 0; }
@@ -73,8 +74,6 @@
     }
     .person { flex: 1; min-width: 0; }
     .name { display: block; overflow: hidden; color: #27382f; font-size: 15px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
-    .role { display: block; overflow: hidden; margin-top: 3px; color: #88948b; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-    .time { align-self: flex-start; max-width: 36%; padding-top: 2px; color: #89948c; font-size: 12px; text-align: right; overflow-wrap: anywhere; }
     .body { margin: 17px 0; color: #4a5850; font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
     .card-actions { display: flex; gap: 8px; padding-top: 14px; border-top: 1px solid #f0f1ec; }
     .card-actions button {
@@ -121,8 +120,17 @@
       border-radius: 13px; background: #fafbf8; color: #202a32; font-size: 16px;
     }
     .field textarea { min-height: 112px; resize: vertical; }
+    .field input[type="color"] { height: 48px; padding: 4px; cursor: pointer; }
+    .emoji-grid { display: flex; flex-wrap: wrap; gap: 8px; max-height: 210px; overflow-y: auto; margin-top: 8px; }
+    .emoji-choice {
+      display: grid; place-items: center; width: 64px; height: 64px; padding: 5px;
+      border: 2px solid #e0e6dd; border-radius: 12px; background: #fafbf8;
+    }
+    .emoji-choice[aria-pressed="true"] { border-color: #294d3d; background: #e6eee6; }
+    .emoji-choice img { width: 100%; height: 100%; object-fit: contain; }
+    .emoji-choice.none { color: #53665a; font-size: 12px; font-weight: 700; }
+    .emoji-note { margin: 6px 0 0; color: #77847a; font-size: 12px; line-height: 1.4; }
     .field input::placeholder, .field textarea::placeholder { color: #a3aea5; }
-    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .form-status { min-height: 0; margin: 0; color: #a63e36; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
     .form-status:not(:empty) { margin-top: 14px; }
     .sheet-actions { display: flex; gap: 10px; margin-top: 20px; }
@@ -135,11 +143,9 @@
     @media (max-width: 540px) {
       dialog { width: 100%; max-height: 90dvh; margin: auto 0 0; border-radius: 24px 24px 0 0; }
       .sheet { padding: 22px 20px max(24px, env(safe-area-inset-bottom)); }
-      .field-row { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 340px) {
       .app { padding-right: 14px; padding-left: 14px; }
-      .field-row { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: no-preference) {
       .card { animation: appear .2s ease-out both; }
@@ -185,12 +191,13 @@
         </button>
       </div>
       <div class="form-grid">
-        <label class="field">From <input id="issuer" required autocomplete="off" placeholder="Name or team"></label>
-        <div class="field-row">
-          <label class="field">Role <span>optional</span><input id="role" autocomplete="off" placeholder="e.g. Team"></label>
-          <label class="field">Time <span>optional</span><input id="time" autocomplete="off" placeholder="e.g. Today"></label>
+        <label class="field">Name <input id="name" required autocomplete="off" placeholder="Name or team"></label>
+        <label class="field">Message body <textarea id="body" required placeholder="Write your message…"></textarea></label>
+        <label class="field">Color <input id="color" type="color" value="#38bdf8"></label>
+        <div class="field">Emoji <span>optional</span>
+          <div id="emoji-grid" class="emoji-grid" aria-label="Choose an emoji"></div>
+          <p id="emoji-note" class="emoji-note" role="status"></p>
         </div>
-        <label class="field">Message <textarea id="text" required placeholder="Write your message…"></textarea></label>
       </div>
       <p id="form-status" class="form-status" role="alert"></p>
       <div class="sheet-actions">
@@ -223,7 +230,12 @@
     const formStatus = document.getElementById("form-status");
     const deleteStatus = document.getElementById("delete-status");
     const search = document.getElementById("search");
-    const fields = Object.fromEntries(["issuer", "role", "time", "text"].map(id => [id, document.getElementById(id)]));
+    const fields = Object.fromEntries(["name", "body", "color"].map(id => [id, document.getElementById(id)]));
+    const emojiGrid = document.getElementById("emoji-grid");
+    const emojiNote = document.getElementById("emoji-note");
+    let emojis = [];
+    let selectedEmoji = "";
+    let emojiError = "";
     let documentData = null;
     let version = null;
     let editing = null;
@@ -231,12 +243,44 @@
     let busy = false;
     const requestTimeoutMs = 15000;
 
-    function messages(data) {
-      return Array.isArray(data) ? data : data.messages;
+    function messages(data) { return data.messages; }
+    function emojiUrl(name) { return "/api/emoji?name=" + encodeURIComponent(name); }
+    function renderEmojiChoices() {
+      emojiGrid.replaceChildren();
+      const options = ["", ...emojis];
+      if (selectedEmoji && !emojis.includes(selectedEmoji)) options.push(selectedEmoji);
+      options.forEach(name => {
+        const choice = document.createElement("button");
+        choice.type = "button";
+        choice.className = "emoji-choice" + (name ? "" : " none");
+        choice.setAttribute("aria-label", name || "No emoji");
+        choice.setAttribute("aria-pressed", String(name === selectedEmoji));
+        if (name) {
+          const image = document.createElement("img");
+          image.src = emojiUrl(name);
+          image.alt = name;
+          choice.append(image);
+        } else choice.textContent = "None";
+        choice.onclick = () => { selectedEmoji = name; renderEmojiChoices(); };
+        emojiGrid.append(choice);
+      });
+      emojiNote.textContent = emojiError || (selectedEmoji && !emojis.includes(selectedEmoji)
+        ? "The selected emoji is missing from the SD card." : "");
+      emojiGrid.querySelectorAll("button").forEach(control => { control.disabled = busy; });
     }
-    function value(item, primary, fallback) {
-      return typeof item[primary] === "string" ? item[primary] :
-        typeof item[fallback] === "string" ? item[fallback] : "";
+    async function loadEmojis() {
+      try {
+        const response = await fetch("/api/emojis", { cache: "no-store" });
+        if (!response.ok) throw new Error(await response.text());
+        const data = await response.json();
+        if (!Array.isArray(data) || !data.every(name => typeof name === "string")) throw new Error("Invalid emoji list.");
+        emojis = data.sort((a, b) => a.localeCompare(b));
+        emojiError = "";
+      } catch (error) {
+        emojis = [];
+        emojiError = "Cannot load emojis: " + error.message;
+      }
+      renderEmojiChoices();
     }
     function setStatus(message, error = false) {
       status.textContent = message;
@@ -248,6 +292,7 @@
       document.getElementById("new").disabled = state || !version;
       search.disabled = state || !version;
       form.querySelectorAll("input, textarea").forEach(control => { control.disabled = state; });
+      emojiGrid.querySelectorAll("button").forEach(control => { control.disabled = state; });
       document.getElementById("cancel").textContent = state ? "Close" : "Cancel";
       document.getElementById("keep").textContent = state ? "Close" : "Keep it";
       document.getElementById("save").disabled = state || !version;
@@ -258,17 +303,20 @@
       if (busy || !version) return;
       editing = index;
       form.reset();
+      selectedEmoji = "";
       formStatus.textContent = "";
       document.getElementById("form-title").textContent = index === null ? "New message" : "Edit message";
       if (index !== null) {
         const item = messages(documentData)[index];
-        fields.issuer.value = value(item, "issuer", "sender");
-        fields.role.value = value(item, "role");
-        fields.time.value = value(item, "time");
-        fields.text.value = value(item, "text", "message");
+        fields.name.value = item.name;
+        fields.body.value = item.body;
+        fields.color.value = item.color;
+        selectedEmoji = item.emoji;
       }
+      renderEmojiChoices();
+      loadEmojis();
       formDialog.showModal();
-      fields.issuer.focus();
+      fields.name.focus();
     }
     function icon(paths) {
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -287,39 +335,32 @@
       const query = search.value.trim().toLocaleLowerCase();
       let shown = 0;
       items.forEach((item, index) => {
-        const name = value(item, "issuer", "sender") || "Unknown";
-        const role = value(item, "role");
-        const time = value(item, "time");
-        const text = value(item, "text", "message");
-        if (query && ![name, role, time, text].some(part => part.toLocaleLowerCase().includes(query))) return;
+        const name = item.name;
+        const text = item.body;
+        if (query && ![name, text].some(part => part.toLocaleLowerCase().includes(query))) return;
         shown++;
         const card = document.createElement("article");
         card.className = "card";
+        card.style.setProperty("--message-color", item.color);
         const head = document.createElement("div");
         head.className = "card-head";
         const avatar = document.createElement("div");
         avatar.className = "avatar";
         avatar.setAttribute("aria-hidden", "true");
-        avatar.textContent = Array.from(name.trim())[0]?.toLocaleUpperCase() || "?";
+        if (item.emoji) {
+          const image = document.createElement("img");
+          image.src = emojiUrl(item.emoji);
+          image.alt = item.emoji;
+          image.style.cssText = "width:100%;height:100%;object-fit:contain";
+          avatar.append(image);
+        } else avatar.textContent = Array.from(name.trim())[0]?.toLocaleUpperCase() || "?";
         const person = document.createElement("div");
         person.className = "person";
         const heading = document.createElement("strong");
         heading.className = "name";
         heading.textContent = name;
         person.append(heading);
-        if (role) {
-          const label = document.createElement("span");
-          label.className = "role";
-          label.textContent = role;
-          person.append(label);
-        }
         head.append(avatar, person);
-        if (time) {
-          const stamp = document.createElement("span");
-          stamp.className = "time";
-          stamp.textContent = time;
-          head.append(stamp);
-        }
         const body = document.createElement("p");
         body.className = "body";
         body.textContent = text;
@@ -380,7 +421,10 @@
       const { response, body } = await requestMessages({ cache: "no-store" });
       const data = JSON.parse(body);
       const tag = response.headers.get("ETag");
-      if (!tag || !data || !Array.isArray(messages(data))) throw new Error("Invalid message file or missing version.");
+      if (!tag || !data || !Array.isArray(messages(data)) ||
+          !messages(data).every(item => item && typeof item.name === "string" &&
+            typeof item.body === "string" && /^#[0-9a-f]{6}$/i.test(item.color) &&
+            typeof item.emoji === "string")) throw new Error("Invalid message file or missing version.");
       documentData = data;
       version = tag;
       render();
@@ -418,14 +462,10 @@
       if (busy || !documentData || !version) return;
       const updated = JSON.parse(JSON.stringify(documentData));
       const items = messages(updated);
-      const item = editing === null ? {} : items[editing];
-      if ("sender" in item) item.sender = fields.issuer.value;
-      if ("issuer" in item || !("sender" in item)) item.issuer = fields.issuer.value;
-      if ("message" in item) item.message = fields.text.value;
-      if ("text" in item || !("message" in item)) item.text = fields.text.value;
-      item.role = fields.role.value;
-      item.time = fields.time.value;
+      const item = { name: fields.name.value, body: fields.body.value,
+        color: fields.color.value, emoji: selectedEmoji };
       if (editing === null) items.push(item);
+      else items[editing] = item;
       save(updated, formStatus, formDialog);
     });
     document.getElementById("new").onclick = () => openForm(null);

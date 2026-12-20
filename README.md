@@ -19,8 +19,23 @@ Place a file named `message.json` at the root of a FAT-formatted SD card and
 insert it before starting the device. For example:
 
 ```json
-{"messages": [{"issuer": "Alice", "text": "Hello!"}]}
+{"messages": [{"name": "Alice", "body": "Hello!", "color": "#38bdf8", "emoji": "smile"}]}
 ```
+
+For a new board, start with `{"messages":[]}`. Each message needs a nonempty
+`name` and `body`, a `#RRGGBB` color, and an `emoji` basename (use `""` for
+no emoji). Old message formats are not supported.
+Message names and bodies are UTF-8 and support German umlauts and ß.
+
+Put matching emoji files on the card, for example `emojis/png/smile.png` for
+the web editor and `emojis/bin/smile.bin` for the display. BIN files must be
+LVGL 9 binary images; the basename must match. The editor offers matched
+PNG/BIN pairs. Create both directories even if they are empty. Basenames may
+be up to 100 bytes and must not start with a dot, end with a dot or space, or
+contain FAT-invalid characters or path separators. The display shows the emoji
+on the message detail screen; if
+the BIN file is missing or unreadable, it shows "Emoji unavailable". Images
+are decoded into RAM and must fit in available memory.
 
 The app mounts the card at `/sdcard` using the board's SDMMC pins and reads
 `/sdcard/message.json`. It reports a mount failure and does not format the
@@ -35,11 +50,11 @@ any data there first.
 
 Place LVGL 9 binary images, for example `bms.bin`, in the SD card's
 `ressource` directory (`/sdcard/ressource/bms.bin`). The picture list displays
-`.bin` files in that directory. Touch a name to show the image and use Back to
-return to the list. RGB565A8 transparency is preserved; large pictures are
-scaled to fit. Images are decoded into RAM, so they must fit in available
-memory. Missing directories and unreadable images are reported on screen and
-in the log.
+`.bin` files in that directory without their extensions. Touch a name to show
+the image and use Back to return to the list. RGB565A8 transparency is
+preserved; large pictures are scaled to fit. Images are decoded into RAM, so
+they must fit in available memory. Missing directories and unreadable images
+are reported on screen and in the log.
 
 Choose Pictures from the menu to show the list. Returning to Pictures from
 another app refreshes the list.
@@ -55,8 +70,8 @@ Connect to the `SERVUS_SK` Wi-Fi network and open `http://192.168.4.1/` in a
 browser. Add, edit, search, or delete messages there; each successful save updates
 `message.json` and refreshes the display if Messages is open. Other apps stay
 active, and Messages loads the latest data when selected. Changes from another editor are
-detected: reload the page before trying again. The editor supports up to 64 KiB
-of JSON and accepts a top-level array or an object containing a `messages` array.
+detected: reload the page before trying again. The editor supports up to 128
+messages and 64 KiB of JSON in an object containing a `messages` array.
 Keep the SD card inserted while the device is running.
 
 If a save times out, it may still have reached the SD card. Reload messages

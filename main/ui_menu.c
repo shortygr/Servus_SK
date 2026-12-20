@@ -111,9 +111,12 @@ static void add_app_button(app_t app, const lv_image_dsc_t *image, int32_t x)
 {
     lv_obj_t *button = lv_button_create(overlay);
     lv_obj_remove_style_all(button);
-    lv_obj_set_size(button, MENU_ICON_SIZE, MENU_ICON_SIZE);
+    lv_obj_set_size(button, MENU_ICON_SIZE + 20, MENU_ICON_SIZE + 20);
     lv_obj_align(button, LV_ALIGN_CENTER, x, 0);
     lv_obj_set_style_bg_opa(button, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(button, 2, 0);
+    lv_obj_set_style_border_color(button, lv_color_white(), 0);
+    lv_obj_set_style_radius(button, 16, 0);
     lv_obj_add_event_cb(button, app_clicked, LV_EVENT_CLICKED, (void *)(uintptr_t)app);
 
     lv_obj_t *icon = lv_image_create(button);

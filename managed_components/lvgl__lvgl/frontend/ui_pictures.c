@@ -245,7 +245,7 @@ static bool add_picture_card(const char *name)
     lv_obj_set_scrollable(card, false);
 
     lv_obj_t *label = lv_label_create(card);
-    lv_label_set_text(label, name);
+    lv_label_set_text_fmt(label, "%.*s", (int)(strlen(name) - 4), name);
     lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
     lv_obj_set_width(label, lv_pct(100));
     lv_obj_set_style_text_color(label, lv_color_hex(0xF0F6FC), 0);
