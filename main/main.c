@@ -3,6 +3,7 @@
 #include "esp_log.h"
 #include "esp_lv_adapter.h"
 
+#include "engine_sim.h"
 #include "message_server.h"
 #include "rgb_lcd_port.h"
 #include "sd.h"
@@ -51,6 +52,7 @@ void app_main(void)
 
     esp_lv_adapter_config_t adapter_config = ESP_LV_ADAPTER_DEFAULT_CONFIG();
     adapter_config.task_stack_size = 12 * 1024;
+    adapter_config.task_max_delay_ms = ENGINE_SIM_PERIOD_MS;
     adapter_config.stack_in_psram = true;
     ESP_ERROR_CHECK(esp_lv_adapter_init(&adapter_config));
 

@@ -2,7 +2,9 @@
 
 #include "lvgl.h"
 #include "engine_sim.h"
+#include "esp_log.h"
 #include "message_server.h"
+#include "ui_chrome.h"
 #include "ui_pictures.h"
 #include "ui_rev.h"
 
@@ -43,12 +45,16 @@ static lv_obj_t *handle;
 static lv_obj_t *overlay;
 static lv_point_t swipe_start;
 
-static void rev_screen_event(lv_event_t *event)
+static void engine_data_updated(const engine_sim_data_t *data)
 {
-    if (lv_event_get_code(event) == LV_EVENT_SCREEN_LOADED) {
-        engine_sim_start();
-    } else if (lv_event_get_code(event) == LV_EVENT_SCREEN_UNLOAD_START) {
-        engine_sim_stop();
+    ui_rev_set_rpm(data->rpm);
+    ui_chrome_set_fuel_and_distance(data->fuel_pct, data->distance_km);
+    if (ui_chrome_get_speed() != (int32_t)data->speed_kmh) {
+        ui_chrome_set_speed((int32_t)data->speed_kmh);
+    }
+    char gear = data->gear == 0 ? 'N' : (char)('0' + data->gear);
+    if (ui_chrome_get_gear() != gear) {
+        ui_chrome_set_gear(gear);
     }
 }
 
@@ -127,11 +133,13 @@ static void add_app_button(app_t app, const lv_image_dsc_t *image, int32_t x)
 
 void ui_menu_start(void)
 {
-    lv_obj_t *rev_screen = ui_rev_screen_create();
-    lv_obj_add_event_cb(rev_screen, rev_screen_event, LV_EVENT_SCREEN_LOADED, NULL);
-    lv_obj_add_event_cb(rev_screen, rev_screen_event, LV_EVENT_SCREEN_UNLOAD_START, NULL);
+    ui_rev_screen_create();
     ui_rev_screen_show();
     active_app = APP_REV;
+    esp_err_t err = engine_sim_start(engine_data_updated);
+    if (err != ESP_OK) {
+        ESP_LOGE("ui_menu", "Could not start engine replay: %s", esp_err_to_name(err));
+    }
 
     handle = lv_obj_create(lv_layer_top());
     lv_obj_set_size(handle, 140, 50);

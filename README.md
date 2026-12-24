@@ -3,8 +3,28 @@
 ## Using the apps
 
 The logo appears for five seconds at startup, followed by the rev counter and
-its engine simulation. The simulation stops when another app is selected and
-restarts at idle when returning to Rev.
+its engine simulation. Copy `data/20261221_10ms.asc` from this repository to
+the SD card as `/sdcard/data/20261221_10ms.asc` before starting the device.
+The simulation reads it continuously across apps and loops back to the first
+sample after the last. Its two header lines are followed by semicolon-separated
+time (seconds, three decimal places), gear (0 is neutral), RPM and speed
+(km/h); samples must start at zero and be spaced exactly 10 ms apart. Replace
+the file on the card before startup to change the recording. Missing, unreadable,
+or invalid recordings stop playback and report an error in the device log.
+
+The simulation publishes a coherent sample every 10 ms and schedules a gauge
+update on the LVGL task. If LVGL is busy, updates are coalesced to the latest
+sample; actual timing depends on SD card access, display refresh and task scheduling.
+Speed is shown without leading zeros, with fixed positions for each digit and
+the km/h unit. The arrows blink below 45 km/h and show as dim gray shadows at
+45 km/h or above.
+The fuel indicator starts full and consumes 0.5% per kilometre, calculated
+from the replay speed. It updates in whole-percent steps, continues across
+replay loops, and stays empty after 200 km. Restarting resets it to full.
+Distance is stored but not displayed; each fuel bar represents 10% and can
+be partially filled. Active bars and the fuel icon turn yellow at 20% and red
+at 10%; empty bars remain gray. At 0%, replay stops and speed and RPM ramp
+linearly to zero over five seconds.
 Swipe upward from the white line at the bottom of any app screen to open the
 menu. Choose Rev, Pictures, or Messages, or touch outside the icons to close
 the menu without changing apps. The current screen remains visible behind the

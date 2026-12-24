@@ -4,6 +4,7 @@ idf_component_register(
         "message_server.c" 
         "message_data.c"
         "engine_sim.c"
+        "engine_sim_replay.c"
         "ui_menu.c"
         "../managed_components/lvgl__lvgl/frontend/message.c" 
         "../managed_components/lvgl__lvgl/frontend/ui_chrome.c"
