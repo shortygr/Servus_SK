@@ -16,15 +16,19 @@ The simulation publishes a coherent sample every 10 ms and schedules a gauge
 update on the LVGL task. If LVGL is busy, updates are coalesced to the latest
 sample; actual timing depends on SD card access, display refresh and task scheduling.
 Speed is shown without leading zeros, with fixed positions for each digit and
-the km/h unit. The arrows blink below 45 km/h and show as dim gray shadows at
-45 km/h or above.
+the km/h unit. The speed digits use the semi-bold italic Chakra Petch font,
+while the gear indicator uses the semi-bold Chakra Petch font. The gear and
+speed fonts are embedded in the firmware.
+The arrows blink below 45 km/h and show as dim gray shadows at 45 km/h or
+above.
 The fuel indicator starts full and consumes 0.5% per kilometre, calculated
 from the replay speed. It updates in whole-percent steps, continues across
 replay loops, and stays empty after 200 km. Restarting resets it to full.
 Distance is stored but not displayed; each fuel bar represents 10% and can
 be partially filled. Active bars and the fuel icon turn yellow at 20% and red
-at 10%; empty bars remain gray. At 0%, replay stops and speed and RPM ramp
-linearly to zero over five seconds.
+at 10%; empty bars remain gray. The fuel box is positioned 15 px to the left
+of its previous location. At 0%, replay stops and speed and RPM ramp linearly
+to zero over five seconds.
 Swipe upward from the white line at the bottom of any app screen to open the
 menu. Choose Rev, Pictures, or Messages, or touch outside the icons to close
 the menu without changing apps. The current screen remains visible behind the

@@ -1,5 +1,6 @@
 #include "ui_chrome.h"
 #include "ui_icons.h"
+#include "ui_fonts.h"
 #include "lvgl.h"
 #include <stdint.h>
 #include <stdio.h>
@@ -46,6 +47,17 @@ static const lv_font_t *pick_large_font(void)
     return LV_FONT_DEFAULT;
 #endif
 }
+
+static const lv_font_t *pick_speed_font(void)
+{
+    return &ChakraPetchSemiBoldItalic;
+}
+
+static const lv_font_t *pick_gear_font(void)
+{
+    return &ChakraPetchSemiBold;
+}
+
 
 /* Draw a slanted parallelogram bar using two triangles (LVGL 9 compatible) */
 static void draw_slanted_bar(lv_layer_t *layer,
@@ -296,7 +308,7 @@ static ui_fuel_t create_fuel_box(lv_obj_t *header)
     lv_obj_set_style_border_width(fuel.root, 0, 0);
     lv_obj_set_style_pad_all(fuel.root, 0, 0);
     lv_obj_set_style_pad_column(fuel.root, FUEL_ICON_GAP, 0);
-    lv_obj_align(fuel.root, LV_ALIGN_RIGHT_MID, -(gear_width + FUEL_GEAR_GAP), 0);
+    lv_obj_align(fuel.root, LV_ALIGN_RIGHT_MID, -(gear_width + FUEL_GEAR_GAP + 15), 0);
     lv_obj_set_scrollable(fuel.root, false);
 
     fuel.fuel_icon = lv_image_create(fuel.root);
@@ -367,7 +379,7 @@ void ui_chrome_attach(lv_obj_t *scr, ui_chrome_t *out_chrome)
     lv_obj_set_style_pad_column(digit_row, 0, 0);
     lv_obj_set_scrollable(digit_row, false);
 
-    const lv_font_t *speed_font = pick_large_font();
+    const lv_font_t *speed_font = pick_speed_font();
     int32_t digit_width = 0;
     for (uint32_t c = '0'; c <= '9'; c++) {
         int32_t width = lv_font_get_glyph_width(speed_font, c, 0);
@@ -423,7 +435,7 @@ void ui_chrome_attach(lv_obj_t *scr, ui_chrome_t *out_chrome)
 
     /* Right side: Gear indicator ('N' green initially, '1'..'6' white) */
     lv_obj_t *gear_lbl = lv_label_create(header);
-    lv_obj_set_style_text_font(gear_lbl, pick_large_font(), 0);
+    lv_obj_set_style_text_font(gear_lbl, pick_gear_font(), 0);
     lv_obj_set_style_pad_all(gear_lbl, 0, 0);
     lv_obj_align(gear_lbl, LV_ALIGN_RIGHT_MID, 0, 0);
     apply_gear_to_label(gear_lbl, g_gear);
