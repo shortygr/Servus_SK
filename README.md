@@ -91,11 +91,12 @@ private and do not commit it. The device reads it on startup; if it is missing
 or invalid, the display still works but the access point will not start.
 
 Connect to the `SERVUS_SK` Wi-Fi network and open `http://192.168.4.1/` in a
-browser. Add, edit, search, or delete messages there; each successful save updates
-`message.json` and refreshes the display if Messages is open. Other apps stay
-active, and Messages loads the latest data when selected. Changes from another editor are
-detected: reload the page before trying again. The editor supports up to 128
-messages and 64 KiB of JSON in an object containing a `messages` array.
+browser to add messages. Open `http://192.168.4.1/admin` to add, edit, or delete
+messages. Each successful save updates `message.json` and refreshes the display
+if Messages is open. Other apps stay active, and Messages loads the latest data
+when selected. Changes from another editor are detected: reload the page before
+trying again. The editor supports up to 128 messages and 64 KiB of JSON in an
+object containing a `messages` array.
 Keep the SD card inserted while the device is running.
 
 If a save times out, it may still have reached the SD card. Reload messages

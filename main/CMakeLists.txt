@@ -16,7 +16,7 @@ idf_component_register(
     INCLUDE_DIRS 
         "." 
         "../managed_components/lvgl__lvgl/frontend/header/."
-    REQUIRES fonts gui_paint image io_extension sd ws_i2c usart ws_gpio rgb_lcd_port esp_wifi esp_event esp_netif esp_http_server nvs_flash
+    REQUIRES io_extension sd ws_i2c usart ws_gpio rgb_lcd_port esp_wifi esp_event esp_netif esp_http_server nvs_flash
     EMBED_TXTFILES "message_editor.html"
     WHOLE_ARCHIVE
     )

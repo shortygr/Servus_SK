@@ -355,7 +355,7 @@ static esp_err_t messages_get(httpd_req_t *req)
     return result;
 }
 
-static esp_err_t messages_put(httpd_req_t *req)
+static esp_err_t messages_write(httpd_req_t *req, bool append_only)
 {
     char origin[sizeof(EDITOR_ORIGIN)];
     if (httpd_req_get_hdr_value_str(req, "Origin", origin, sizeof(origin)) != ESP_OK ||
@@ -396,11 +396,36 @@ static esp_err_t messages_put(httpd_req_t *req)
     }
     char actual[19];
     message_etag(current, current_length, actual);
-    free(current);
     if (strcmp(expected, actual) != 0) {
+        free(current);
         free(data);
         return send_error(req, "409 Conflict", "Messages changed elsewhere. Reload before editing.");
     }
+    if (append_only) {
+        const char *current_end = NULL;
+        const char *updated_end = NULL;
+        cJSON *current_root = cJSON_ParseWithLengthOpts(current, current_length + 1, &current_end, true);
+        cJSON *updated_root = cJSON_ParseWithLengthOpts(data, received + 1, &updated_end, true);
+        bool append_valid = current_root != NULL && updated_root != NULL;
+        const cJSON *current_items = append_valid ? cJSON_GetObjectItemCaseSensitive(current_root, "messages") : NULL;
+        const cJSON *updated_items = append_valid ? cJSON_GetObjectItemCaseSensitive(updated_root, "messages") : NULL;
+        int current_count = cJSON_GetArraySize(current_items);
+        int updated_count = cJSON_GetArraySize(updated_items);
+        append_valid = append_valid && current_count < MESSAGE_MAX_COUNT &&
+                       updated_count == current_count + 1;
+        for (int i = 0; append_valid && i < current_count; i++) {
+            append_valid = cJSON_Compare(cJSON_GetArrayItem(current_items, i),
+                                         cJSON_GetArrayItem(updated_items, i), true);
+        }
+        cJSON_Delete(current_root);
+        cJSON_Delete(updated_root);
+        if (!append_valid) {
+            free(current);
+            free(data);
+            return send_error(req, "400 Bad Request", "This page can only add a new message.");
+        }
+    }
+    free(current);
     esp_err_t result = save_messages(data, received);
     free(data);
     if (result != ESP_OK) {
@@ -423,6 +448,16 @@ static esp_err_t messages_put(httpd_req_t *req)
     }
     log_network_heap("After save response");
     return result;
+}
+
+static esp_err_t messages_post(httpd_req_t *req)
+{
+    return messages_write(req, true);
+}
+
+static esp_err_t messages_put(httpd_req_t *req)
+{
+    return messages_write(req, false);
 }
 
 static esp_err_t read_password(char *password, size_t capacity)
@@ -509,12 +544,16 @@ esp_err_t message_server_start(void)
         return err;
     }
     const httpd_uri_t editor = { .uri = "/", .method = HTTP_GET, .handler = editor_get };
+    const httpd_uri_t admin = { .uri = "/admin", .method = HTTP_GET, .handler = editor_get };
     const httpd_uri_t get = { .uri = "/api/messages", .method = HTTP_GET, .handler = messages_get };
-    const httpd_uri_t put = { .uri = "/api/messages", .method = HTTP_PUT, .handler = messages_put };
+    const httpd_uri_t post = { .uri = "/api/messages", .method = HTTP_POST, .handler = messages_post };
+    const httpd_uri_t put = { .uri = "/api/admin/messages", .method = HTTP_PUT, .handler = messages_put };
     const httpd_uri_t emojis = { .uri = "/api/emojis", .method = HTTP_GET, .handler = emojis_get };
     const httpd_uri_t emoji = { .uri = "/api/emoji", .method = HTTP_GET, .handler = emoji_get };
     err = httpd_register_uri_handler(server, &editor);
+    if (err == ESP_OK) err = httpd_register_uri_handler(server, &admin);
     if (err == ESP_OK) err = httpd_register_uri_handler(server, &get);
+    if (err == ESP_OK) err = httpd_register_uri_handler(server, &post);
     if (err == ESP_OK) err = httpd_register_uri_handler(server, &put);
     if (err == ESP_OK) err = httpd_register_uri_handler(server, &emojis);
     if (err == ESP_OK) err = httpd_register_uri_handler(server, &emoji);
