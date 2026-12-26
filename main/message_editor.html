@@ -162,9 +162,9 @@
       </button>
     </header>
     <section class="hero" aria-labelledby="page-title">
-      <div class="eyebrow">Your message board</div>
+      <div class="eyebrow">Good Bye Stefan, message board</div>
       <h1 id="page-title">Hello, there.</h1>
-      <p class="intro">A little space for the things worth sharing. Manage what appears on your display.</p>
+      <p class="intro">Sign your name and send him off with your best wishes, worst jokes, or favorite memories.</p>
       <p id="status" class="status" role="status" aria-live="polite">Connecting to your board…</p>
     </section>
     <div class="toolbar">
@@ -185,7 +185,7 @@
   <dialog id="form-dialog" aria-labelledby="form-title">
     <form id="form" class="sheet">
       <div class="sheet-head">
-        <div><div class="eyebrow">Message board</div><h2 id="form-title">New message</h2><p>Share something with your display.</p></div>
+        <div><div class="eyebrow">Message board</div><h2 id="form-title">New message</h2><p>Leave a note for Stefan - funny stories, kind words, or the Wi-Fi password for his next job</p></div>
         <button id="close-form" class="icon-button close-button" type="button" aria-label="Close editor">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
         </button>
@@ -222,6 +222,12 @@
 
   <script>
     "use strict";
+    const adminMode = window.location.pathname === "/admin";
+    if (adminMode) {
+      document.getElementById("page-title").textContent = "Manage messages.";
+      document.querySelector(".intro").textContent = "Review, edit, or remove messages on the board.";
+      document.querySelector(".brand small").textContent = "admin · message board";
+    }
     const form = document.getElementById("form");
     const formDialog = document.getElementById("form-dialog");
     const deleteDialog = document.getElementById("delete-dialog");
@@ -301,6 +307,7 @@
     }
     function openForm(index) {
       if (busy || !version) return;
+      if (index !== null && !adminMode) return;
       editing = index;
       form.reset();
       selectedEmoji = "";
@@ -364,26 +371,29 @@
         const body = document.createElement("p");
         body.className = "body";
         body.textContent = text;
-        const actions = document.createElement("div");
-        actions.className = "card-actions";
-        const edit = document.createElement("button");
-        edit.type = "button";
-        edit.setAttribute("aria-label", "Edit message from " + name);
-        edit.append(icon(["M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z"]), "Edit");
-        edit.onclick = () => openForm(index);
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.className = "delete";
-        remove.setAttribute("aria-label", "Delete message from " + name);
-        remove.append(icon(["M4 7h16", "M10 11v6M14 11v6", "M6 7l1 13h10l1-13M9 7V4h6v3"]), "Delete");
-        remove.onclick = () => {
-          if (busy || !version) return;
-          deleting = index;
-          deleteStatus.textContent = "";
-          deleteDialog.showModal();
-        };
-        actions.append(edit, remove);
-        card.append(head, body, actions);
+        card.append(head, body);
+        if (adminMode) {
+          const actions = document.createElement("div");
+          actions.className = "card-actions";
+          const edit = document.createElement("button");
+          edit.type = "button";
+          edit.setAttribute("aria-label", "Edit message from " + name);
+          edit.append(icon(["M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z"]), "Edit");
+          edit.onclick = () => openForm(index);
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "delete";
+          remove.setAttribute("aria-label", "Delete message from " + name);
+          remove.append(icon(["M4 7h16", "M10 11v6M14 11v6", "M6 7l1 13h10l1-13M9 7V4h6v3"]), "Delete");
+          remove.onclick = () => {
+            if (busy || !version) return;
+            deleting = index;
+            deleteStatus.textContent = "";
+            deleteDialog.showModal();
+          };
+          actions.append(edit, remove);
+          card.append(actions);
+        }
         list.append(card);
       });
       document.getElementById("count").textContent = query ? shown + " / " + items.length : items.length;
@@ -406,7 +416,8 @@
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), requestTimeoutMs);
       try {
-        const response = await fetch("/api/messages", { ...options, signal: controller.signal });
+        const { url, ...requestOptions } = options;
+        const response = await fetch(url || "/api/messages", { ...requestOptions, signal: controller.signal });
         const body = await response.text();
         if (!response.ok) throw new Error(body);
         return { response, body };
@@ -439,7 +450,8 @@
       let saved = false;
       try {
         await requestMessages({
-          method: "PUT",
+          method: adminMode ? "PUT" : "POST",
+          url: adminMode ? "/api/admin/messages" : "/api/messages",
           headers: { "Content-Type": "application/json", "If-Match": expectedVersion },
           body: JSON.stringify(updated)
         });

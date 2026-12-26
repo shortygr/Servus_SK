@@ -1,10 +1,14 @@
 #pragma once
 
 #include "esp_err.h"
+#include "engine_sim_replay.h"
 
-/* Call with the LVGL adapter lock held, after the rev screen is created.
- * Starting again while running has no effect; restarting after stop begins at idle. */
-esp_err_t engine_sim_start(void);
+/* Called on the LVGL task after new data is available. Updates may be
+ * coalesced if LVGL is busy; the callback receives the latest complete sample. */
+typedef void (*engine_sim_update_cb_t)(const engine_sim_data_t *data);
 
-/* Call with the LVGL adapter lock held. */
-void engine_sim_stop(void);
+/* Start once, after the LVGL adapter is running. Playback continues across screens. */
+esp_err_t engine_sim_start(engine_sim_update_cb_t callback);
+
+/* Thread-safe snapshot of the latest sample. */
+void engine_sim_get_data(engine_sim_data_t *data);

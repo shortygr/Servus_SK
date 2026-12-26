@@ -4,17 +4,19 @@ idf_component_register(
         "message_server.c" 
         "message_data.c"
         "engine_sim.c"
+        "engine_sim_replay.c"
         "ui_menu.c"
         "../managed_components/lvgl__lvgl/frontend/message.c" 
         "../managed_components/lvgl__lvgl/frontend/ui_chrome.c"
         "../managed_components/lvgl__lvgl/frontend/ui_icons.c"
+        "../managed_components/lvgl__lvgl/frontend/ui_fonts.c"        
         "../managed_components/lvgl__lvgl/frontend/ui_splash.c"   
         "../managed_components/lvgl__lvgl/frontend/ui_rev.c"
         "../managed_components/lvgl__lvgl/frontend/ui_pictures.c"
     INCLUDE_DIRS 
         "." 
         "../managed_components/lvgl__lvgl/frontend/header/."
-    REQUIRES fonts gui_paint image io_extension sd ws_i2c usart ws_gpio rgb_lcd_port esp_wifi esp_event esp_netif esp_http_server nvs_flash
+    REQUIRES io_extension sd ws_i2c usart ws_gpio rgb_lcd_port esp_wifi esp_event esp_netif esp_http_server nvs_flash
     EMBED_TXTFILES "message_editor.html"
     WHOLE_ARCHIVE
     )

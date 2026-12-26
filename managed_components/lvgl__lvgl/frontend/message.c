@@ -1,5 +1,6 @@
 #include "lvgl.h"
 #include "ui_chrome.h"
+#include "ui_icons.h"
 #include "cJSON.h"
 #include "image/lv_image_decoder_private.h"
 #include "message_data.h"
@@ -342,18 +343,15 @@ static void create_detail_screen(void)
     lv_obj_set_size(back_btn, LV_SIZE_CONTENT, 44);
     lv_obj_set_style_radius(back_btn, 10, 0);
     lv_obj_set_style_pad_hor(back_btn, 16, 0);
-    lv_obj_set_style_bg_color(back_btn, lv_color_hex(0x212834), 0);
+    lv_obj_set_style_pad_ver(back_btn, 0, 0);
+    lv_obj_set_style_bg_color(back_btn, lv_color_hex(0x9CA3AF), 0);
     lv_obj_set_style_border_width(back_btn, 1, 0);
     lv_obj_set_style_border_color(back_btn, lv_color_hex(0x30363D), 0);
     lv_obj_add_event_cb(back_btn, back_btn_cb, LV_EVENT_CLICKED, NULL);
 
-    lv_obj_t *back_lbl = lv_label_create(back_btn);
-    lv_label_set_text(back_lbl, LV_SYMBOL_LEFT "  Back");
-#if LV_FONT_MONTSERRAT_18
-    lv_obj_set_style_text_font(back_lbl, &lv_font_montserrat_18, 0);
-#endif
-    lv_obj_set_style_text_color(back_lbl, lv_color_hex(0xE6EDF3), 0);
-    lv_obj_center(back_lbl);
+    lv_obj_t *back_icon = lv_image_create(back_btn);
+    lv_image_set_src(back_icon, &return_icon);
+    lv_obj_center(back_icon);
 
     lv_obj_t *heading = lv_obj_create(body);
     lv_obj_set_width(heading, lv_pct(100));
